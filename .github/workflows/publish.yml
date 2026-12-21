@@ -14,13 +14,15 @@ on:
 
 permissions:
   contents: write # needed to push the git tag and create the GitHub release
+  id-token: write # needed for NuGet Trusted Publishing (no stored API key)
 
 jobs:
   publish:
     runs-on: ubuntu-latest
-    # NUGET_API_KEY lives under the "Production" GitHub Environment, so the job
-    # must declare that environment to read it. Also surfaces this run on the
-    # repo's Deployments view and gives you a place to add reviewers later.
+    # The Trusted Publishing policy on nuget.org names this workflow file and this
+    # environment, so renaming either one breaks publishing until the policy is
+    # updated. Also surfaces this run on the repo's Deployments view and gives you
+    # a place to add reviewers later.
     environment: Production
     steps:
       - uses: actions/checkout@v4
@@ -95,15 +97,19 @@ jobs:
           -c Release --no-build
           -o ./artifacts
 
+      # Exchanges this run's GitHub identity for a NuGet key that is valid for one hour.
+      - name: NuGet login (Trusted Publishing)
+        id: login
+        if: steps.decide.outputs.publish == 'true'
+        uses: NuGet/login@v1
+        with:
+          user: msanlisavas # nuget.org profile name, not an email address
+
       - name: Push to NuGet
         if: steps.decide.outputs.publish == 'true'
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
-          if [ -z "$NUGET_API_KEY" ]; then
-            echo "::error::NUGET_API_KEY secret is not set. Add it under Settings → Secrets → Actions."
-            exit 1
-          fi
           dotnet nuget push ./artifacts/*.nupkg \
             --api-key "$NUGET_API_KEY" \
             --source https://api.nuget.org/v3/index.json \

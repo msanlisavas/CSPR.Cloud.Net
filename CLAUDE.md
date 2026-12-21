@@ -132,5 +132,5 @@ var restClient = new CasperCloudRestClient(config);
 
 1. Make your changes with unit tests in `CSPRCloudNetRestUrlTests.cs`.
 2. Bump `<Version>` in `CSPR.Cloud.Net/CSPR.Cloud.Net.csproj`, update `<PackageReleaseNotes>`, and add a `### v{version}` entry to the README release notes.
-3. Commit and push to master. The `publish.yml` workflow detects the version bump, packs, pushes to NuGet (using the `NUGET_API_KEY` secret under the `Production` environment), tags `v{version}`, and creates the GitHub release draft. No local tag needed. The generated GitHub release holds only a compare link: replace it with the README entry (`gh release edit v{version} --notes-file …`).
+3. Commit and push to master. The `publish.yml` workflow detects the version bump, packs, pushes to NuGet through Trusted Publishing (no stored API key; the policy on nuget.org names `publish.yml` and the `Production` environment), tags `v{version}`, and creates the GitHub release draft. No local tag needed. The generated GitHub release holds only a compare link: replace it with the README entry (`gh release edit v{version} --notes-file …`).
 4. Version unchanged = workflow no-ops.
