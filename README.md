@@ -42,13 +42,18 @@ var swaps = await client.Mainnet.Swap.GetSwapsAsync(new SwapRequestParameters
 - `GetContractEntryPointsAsync` could not be paged past the first 10 rows.
 - `SwapData.Token0FtRate`/`Token1FtRate` never filled. Request them with `SwapOptionalParameters.FtRate`.
 - `ContractsFilterParameters` block heights were never sent.
+- `RateHistoricalSortingParameters.OrderByCreated` was ignored, so descending order still returned 2021 first.
+- `FTDailyDexRateData.FtDailyRate` never filled. Request it with `FTDailyDexRateOptionalParameters.FtDailyRateOnDex`.
+- `GetAccountUndelegationsAsync` returns an empty `Data` list instead of null when there are none.
 - `DateTime` filters are now sent as UTC. A value without a time zone is read as UTC.
 - `CreateAwaitingDeployAsync` sends the documented `{"deploy": …}` body, and `GetAwaitingDeployAsync` reads the documented response.
 - `TolerateMalformedRows` no longer reformats dates held in string properties.
 
 **What to check when upgrading**
 - The API silently ignored dates without a time zone. A date range that used to return every row now filters.
-- Options the API ignores are now `[Obsolete]`, and the warning names what to use instead. Most important: `DeploysFilterParameters.CallerHash` never filtered anything. Use `CallerPublicKey`.
+- Options the API ignores are now `[Obsolete]`, and the warning names what to use instead. Most important: `DeploysFilterParameters.CallerHash`, `FTAccountActionFilterParameters.AccountHash` and the two `NftActionId` filters never filtered anything.
+- `GetCentralizedAccountInfosAsync` now sends its paging, so a `PageSize` above 250 throws `ArgumentException` as on every other list.
+- `GetCurrentCurrencyRateAsync` calls the documented `/rates/{id}/latest` instead of `/rates/{id}/amount`. The result is the same, but a mock or allowlist that matches the URL needs updating.
 - Code that implements `INetworkEndpoint` itself, such as a hand-written test double, must add `Dapp`, `Network` and `AwaitingTransaction`.
 
 ### v4.2.1

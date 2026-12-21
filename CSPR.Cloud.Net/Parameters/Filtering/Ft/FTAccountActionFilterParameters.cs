@@ -18,6 +18,7 @@ namespace CSPR.Cloud.Net.Parameters.Filtering.Ft
         /// <summary>
         /// Filter token actions by account hash
         /// </summary>
+        [System.Obsolete("Ignored by the API: the account in the request is the only account filter.")]
         [JsonProperty("account_hash")]
         public string AccountHash { get; set; }
 

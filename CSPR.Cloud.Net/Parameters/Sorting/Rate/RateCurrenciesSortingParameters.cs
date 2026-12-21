@@ -12,6 +12,7 @@ namespace CSPR.Cloud.Net.Parameters.Sorting.Rate
         /// <summary>
         /// Gets or sets a value indicating whether to order by ID. Set it to true to sort by ID.
         /// </summary>
+        [System.Obsolete("Ignored by the API, which does not sort currencies. Sort the returned list instead.")]
         [JsonProperty("id")]
         public bool OrderById { get; set; } = false;
 

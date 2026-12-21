@@ -1,0 +1,40 @@
+{
+  "data": [
+    {
+      "coingecko_id": null,
+      "contract_package_hash": "8df5d26790e18cf0404502c62ce5dc9025800ad6975c97466e20506c39c505b6",
+      "dapp_id": "092e5cead089f33d4fbb0edfe0cb65bd756d4c4973411e8c5aaafe12a49000de",
+      "description": "Wrapped CSPR is a fungible, tradable version of CSPR. It enables CSPR to be seamlessly traded, pooled, and routed alongside other fungible tokens by supporting deposit (wrap) and withdrawal (unwrap) operations, allowing native CSPR to be used in swaps, liquidity pools, and router-based interactions in a standardized token format.",
+      "icon_url": "https://casper-assets.s3.amazonaws.com/contracts/cspr-trade-wcspr.png",
+      "is_contract_info_approved": true,
+      "is_featured": true,
+      "is_suspicious": false,
+      "latest_version_contract_type_id": 2,
+      "metadata": {
+        "balances_uref": "uref-2076f9fd891ebeb240249d33376088f03e5a343597bc5f9fc00a42e8de5bd783-007",
+        "decimals": 9,
+        "name": "Wrapped CSPR",
+        "symbol": "WCSPR",
+        "total_supply_uref": "uref-a279a70208523e04f6e8b4c9f3fcfaa486f71ca8cf97fa6a2ef7cc1ca64350ce-007"
+      },
+      "name": "Wrapped CSPR",
+      "owner_hash": "b2480ab6a679b3dca7318c71cbf0565a64db34de103bb2861114c401e99b57da",
+      "owner_public_key": "010f6740b4acf93bedd2525b3e4394ddc342a06aa14278857d81b910a6b8adbfe7",
+      "timestamp": "2026-01-27T11:59:03Z",
+      "token_market_data": [
+        {
+          "dex_id": 1,
+          "token_contract_package_hash": "8df5d26790e18cf0404502c62ce5dc9025800ad6975c97466e20506c39c505b6",
+          "currency_id": 1,
+          "latest_rate": 0.00141732,
+          "volume_24h": "165.919966592737779000",
+          "token_volume_24h": "117065.988339075000000000",
+          "timestamp": "2026-12-21T07:55:36Z"
+        }
+      ],
+      "website_url": "https://casper.network/cspr"
+    }
+  ],
+  "item_count": 1,
+  "page_count": 1
+}

@@ -171,8 +171,8 @@ namespace CSPR.Cloud.Net.Clients
         /// tolerant path builds a JToken at all, which is why the defect was invisible on the direct
         /// deserialize path.</para>
         /// <para>Dates are left as text for the same reason: parsed into the tree, they reach a
-        /// <c>string</c> property reformatted (<c>12/21/2026 07:15:50</c>). <c>DateTime</c>
-        /// properties are still converted from the text.</para>
+        /// <c>string</c> property reformatted (<c>12/21/2026 07:15:50</c>). Each row is then
+        /// read from its text, as in a strict response.</para>
         /// </summary>
         private static JToken ParseDecimalPreserving(string content)
         {
@@ -425,7 +425,7 @@ namespace CSPR.Cloud.Net.Clients
             public async Task<PaginatedResponse<UndelegationData>?> GetAccountUndelegationsAsync(string publicKey, DelegationRequestParameters parameters = null, CancellationToken cancellationToken = default)
             {
                 string endpoint = Endpoints.Delegate.GetAccountUndelegations(_baseUrl, publicKey, parameters);
-                return await _casperCloudRestClient.GetDataAsync<PaginatedResponse<UndelegationData>>(endpoint, cancellationToken);
+                return EmptyIfNull(await _casperCloudRestClient.GetDataAsync<PaginatedResponse<UndelegationData>>(endpoint, cancellationToken));
             }
             public async Task<PaginatedResponse<DelegationData>?> GetValidatorDelegationsAsync(string publicKey, DelegationRequestParameters parameters = null, CancellationToken cancellationToken = default)
             {
@@ -775,9 +775,7 @@ namespace CSPR.Cloud.Net.Clients
             {
                 string endpoint = Endpoints.Dapp.GetDappFeedTransactions(_baseUrl, dappId, parameters);
                 var response = await _casperCloudRestClient.GetDataAsync<PaginatedResponse<DeployData>>(endpoint, cancellationToken);
-                // The feeds answer "data": null when nothing matches, where every other list answers [].
-                if (response != null && response.Data == null) response.Data = new List<DeployData>();
-                return response;
+                return EmptyIfNull(response);
             }
             public async Task<NetworkStateData?> GetNetworkStateAsync(CancellationToken cancellationToken = default)
             {
@@ -840,9 +838,7 @@ namespace CSPR.Cloud.Net.Clients
             {
                 string endpoint = Endpoints.Deploy.GetAccountFeedTransactions(_baseUrl, accountIdentifier, parameters);
                 var response = await _casperCloudRestClient.GetDataAsync<PaginatedResponse<DeployData>>(endpoint, cancellationToken);
-                // The feeds answer "data": null when nothing matches, where every other list answers [].
-                if (response != null && response.Data == null) response.Data = new List<DeployData>();
-                return response;
+                return EmptyIfNull(response);
             }
             public async Task<PaginatedResponse<FTOwnershipData>?> GetFTOwnershipsAsync(FTOwnershipsRequestParameters parameters = null, CancellationToken cancellationToken = default)
             {
@@ -909,9 +905,15 @@ namespace CSPR.Cloud.Net.Clients
             /// </summary>
             private static JObject Wrap(string property, JObject payload)
             {
-                return payload != null && payload.Count == 1 && payload[property] is JObject
-                    ? payload
-                    : new JObject { [property] = payload };
+                return new JObject { [property] = payload?[property] as JObject ?? payload };
+            }
+            /// <summary>
+            /// Some endpoints answer <c>"data": null</c> instead of <c>[]</c> when nothing matches.
+            /// </summary>
+            private static PaginatedResponse<T>? EmptyIfNull<T>(PaginatedResponse<T>? response)
+            {
+                if (response != null && response.Data == null) response.Data = new List<T>();
+                return response;
             }
         }
         /// <summary>

@@ -47,13 +47,13 @@ namespace CSPR.Cloud.Net.Objects.Swap
         public List<int> DexIds { get; set; }
 
         /// <summary>
-        /// Traded amount of token 0. A string because it carries more decimals than <see cref="decimal"/> can hold.
+        /// Traded amount of token 0 in whole tokens, with the decimals already applied. A string because it carries more decimals than <see cref="decimal"/> can hold.
         /// </summary>
         [JsonProperty("token0_volume")]
         public string Token0Volume { get; set; }
 
         /// <summary>
-        /// Traded amount of token 1. A string because it carries more decimals than <see cref="decimal"/> can hold.
+        /// Traded amount of token 1 in whole tokens, with the decimals already applied. A string because it carries more decimals than <see cref="decimal"/> can hold.
         /// </summary>
         [JsonProperty("token1_volume")]
         public string Token1Volume { get; set; }

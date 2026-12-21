@@ -25,6 +25,7 @@ namespace CSPR.Cloud.Net.Parameters.Wrapper.Block
         /// <summary>
         /// Gets or sets the filter parameters for the request.
         /// FilterParameters are used to filter the results according to its parameters.
+        /// Used by <c>GetBlocksAsync</c> only: the API does not filter the blocks of one validator.
         /// </summary>
         public BlockFilterParameters FilterParameters { get; set; }
 

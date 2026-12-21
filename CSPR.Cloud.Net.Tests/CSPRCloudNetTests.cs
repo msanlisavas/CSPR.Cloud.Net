@@ -4007,7 +4007,6 @@ namespace CSPR.Cloud.Net.Tests
         // =================================================================================
 
         private const string _mainnetWcsprPackage = "8df5d26790e18cf0404502c62ce5dc9025800ad6975c97466e20506c39c505b6";
-        private const string _mainnetWcsprPair = "99227bb4082ce12f9198651c7eec88dbdb290030da1dfe17cef487bd7d2fe68b";
         private const string _mainnetNamePackage = "50d4d8cfff221e0084c461de81adfec06f04c6601cf4419ea56b9dc823f45488";
         private const string _mainnetNameOwner = "d9770738fb8fe53856f2fbaf67a8c57edf5cc33c1f74dfa960913716b43236fa";
         private const string _mainnetDelegator = "0203d9f49b0d76a3f14482ab11926f0d5f792e933f3df824dc1e0b07104474c4c3b3";
@@ -4219,13 +4218,13 @@ namespace CSPR.Cloud.Net.Tests
         [Fact]
         public async Task GetPair24hVolumesAsync_ReturnsExpectedData()
         {
-            // A pair with no swap in the last day has no row, so only the shape is certain.
+            // Only pairs traded in the last day have a row, so ask for the one traded last.
+            var pair = (await _restClient.Mainnet.Swap.GetSwapsAsync(new SwapRequestParameters { PageSize = 1 })).Data[0].PairContractPackageHash;
             var parameters = new Pair24hVolumesRequestParameters();
-            parameters.FilterParameters.ContractPackageHashes.Add(_mainnetWcsprPair);
+            parameters.FilterParameters.ContractPackageHashes.Add(pair);
             parameters.FilterParameters.CurrencyId = "1";
             var volumes = await _restClient.Mainnet.Swap.GetPair24hVolumesAsync(parameters);
-            Assert.NotNull(volumes);
-            Assert.All(volumes.Data, v => Assert.Equal(_mainnetWcsprPair, v.ContractPackageHash));
+            Assert.Equal(pair, Assert.Single(volumes.Data).ContractPackageHash);
         }
 
         [Fact]
@@ -4275,16 +4274,9 @@ namespace CSPR.Cloud.Net.Tests
         }
 
         [Fact]
-        public async Task GetAwaitingTransactionAsync_UnknownHash_ReturnsNullOrIsDenied()
+        public async Task GetAwaitingTransactionAsync_UnknownHash_ReturnsNull()
         {
-            try
-            {
-                Assert.Null(await _restClient.Testnet.AwaitingTransaction.GetAwaitingTransactionAsync(_noSuchHash));
-            }
-            catch (CSPR.Cloud.Net.Errors.AccessDeniedException)
-            {
-                // Expected on the free tier.
-            }
+            Assert.Null(await _restClient.Testnet.AwaitingTransaction.GetAwaitingTransactionAsync(_noSuchHash));
         }
 
     }

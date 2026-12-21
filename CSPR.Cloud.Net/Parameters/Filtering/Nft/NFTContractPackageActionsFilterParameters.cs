@@ -12,6 +12,7 @@ namespace CSPR.Cloud.Net.Parameters.Filtering.Nft
         /// <summary>
         /// Filters by NFT action type identifier (v2.0.20+). See <c>/nft-token-action-types</c> for valid IDs.
         /// </summary>
+        [System.Obsolete("Ignored by the API, which returns every action type. Check NftActionId on the returned rows instead.")]
         [JsonProperty("nft_action_id")]
         public string NftActionId { get; set; }
 

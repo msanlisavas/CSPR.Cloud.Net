@@ -270,6 +270,7 @@ namespace CSPR.Cloud.Net.Tests
             Assert.Contains("ft_action_type_id=7", url);
         }
 
+#pragma warning disable CS0618 // still sent, though the API ignores it
         [Fact]
         public void GetAccountNFTActions_WithNftActionIdFilter_AppendsNftActionId()
         {
@@ -280,7 +281,9 @@ namespace CSPR.Cloud.Net.Tests
             var url = Endpoints.NFT.GetAccountNFTActions(TestnetBase, PublicKey, parameters);
             Assert.Contains("nft_action_id=3", url);
         }
+#pragma warning restore CS0618
 
+#pragma warning disable CS0618 // still sent, though the API ignores it
         [Fact]
         public void GetContractPackageNFTActions_WithNftActionIdFilter_AppendsNftActionId()
         {
@@ -291,6 +294,7 @@ namespace CSPR.Cloud.Net.Tests
             var url = Endpoints.NFT.GetContractPackageNFTActions(TestnetBase, "abcd", parameters);
             Assert.Contains("nft_action_id=1", url);
         }
+#pragma warning restore CS0618
 
         [Fact]
         public void GetContractPackageNFTs_WithOwnerHashFilter_AppendsOwnerHash()
@@ -878,6 +882,16 @@ namespace CSPR.Cloud.Net.Tests
             var url = Endpoints.Transfer.GetDeployTransfers("https://api.cspr.cloud", "abc", parameters);
 
             Assert.Contains("includes=deploy", url);
+        }
+
+        [Fact]
+        public void GetHistoricalCurrencyRates_OrderByCreated_SendsTheNameTheApiSortsBy()
+        {
+            var parameters = new CSPR.Cloud.Net.Parameters.Wrapper.Rate.RateHistoricalRequestParameters();
+            parameters.SortingParameters.OrderByCreated = true;
+
+            // "created" is ignored: descending still returned 2021 first.
+            Assert.Contains("order_by=tracked_at&", Endpoints.Rate.GetHistoricalCurrencyRates("https://api.cspr.cloud", "1", parameters));
         }
     }
 }

@@ -25,7 +25,7 @@ namespace CSPR.Cloud.Net.Objects.Abstract
             {
                 try
                 {
-                    var item = row.ToObject<T>(serializer);
+                    var item = TolerantRow.Read<T>(row, serializer);
                     if (ReferenceEquals(item, null)) skipped++;
                     else Data.Add(item);
                 }

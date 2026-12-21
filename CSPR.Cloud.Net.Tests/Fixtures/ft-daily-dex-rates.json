@@ -1,0 +1,15 @@
+{
+  "data": [
+    {
+      "amount": "0.9173328008550703",
+      "date": "2026-12-21T00:00:00Z",
+      "dex_id": 1,
+      "ft_daily_rate": 0.001424310804138455,
+      "target_token_contract_package_hash": "a4f6d5e6ce046b7e8e32356b1395b69573ba2481fc86b85f9183f149366b60f1",
+      "token_contract_package_hash": "8df5d26790e18cf0404502c62ce5dc9025800ad6975c97466e20506c39c505b6",
+      "volume": "39418.610449836"
+    }
+  ],
+  "item_count": 295,
+  "page_count": 295
+}

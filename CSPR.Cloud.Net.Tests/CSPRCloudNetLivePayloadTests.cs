@@ -110,17 +110,72 @@ namespace CSPR.Cloud.Net.Tests
         [InlineData("swaps", typeof(SwapData))]
         [InlineData("account-transfers", typeof(TransferData))]
         [InlineData("account-infos-post", typeof(AccountInfoData))]
+        [InlineData("ft-daily-dex-rates", typeof(FTDailyDexRateData))]
+        [InlineData("contract-packages-market-data", typeof(ContractPackageData))]
         public void LivePayload_EveryKey_IsBoundByTheModel(string fixture, Type model)
         {
             var data = JObject.Parse(Fixture(fixture))["data"]!;
-            var row = (JObject)(data is JArray rows ? rows[0] : data);
-            var bound = model.GetProperties()
-                .Select(p => p.GetCustomAttribute<JsonPropertyAttribute>()?.PropertyName)
-                .Where(n => n != null)
-                .ToHashSet();
 
-            Assert.Empty(row.Properties().Select(p => p.Name).Where(n => !bound.Contains(n)));
-            Assert.NotNull(row.ToObject(model));
+            Assert.NotEmpty(data);
+            Assert.Equal("", string.Join(", ", UnboundKeys(data, model, "").Distinct()));
+            Assert.NotNull((data is JArray rows ? rows[0] : data).ToObject(model));
+        }
+
+        // Follows nested models and lists. Raw JSON members, free-form metadata and custom converters keep
+        // every key by design.
+        private static IEnumerable<string> UnboundKeys(JToken token, Type model, string path)
+        {
+            model = Nullable.GetUnderlyingType(model) ?? model;
+            if (token is JArray rows)
+                return model.IsGenericType && typeof(System.Collections.IList).IsAssignableFrom(model)
+                    ? rows.SelectMany(r => UnboundKeys(r, model.GetGenericArguments()[0], path))
+                    : rows.SelectMany(r => UnboundKeys(r, model, path));
+            if (!(token is JObject row) || model.Assembly != typeof(DappData).Assembly || model.GetCustomAttribute<JsonConverterAttribute>() != null
+                || model.GetProperties().Any(p => p.GetCustomAttribute<JsonExtensionDataAttribute>() != null))
+                return Array.Empty<string>();
+
+            var bound = model.GetProperties()
+                .Select(p => (Name: p.GetCustomAttribute<JsonPropertyAttribute>()?.PropertyName, p.PropertyType))
+                .Where(p => p.Name != null)
+                .ToDictionary(p => p.Name!, p => p.PropertyType);
+            return row.Properties().SelectMany(p => bound.TryGetValue(p.Name, out var type)
+                ? UnboundKeys(p.Value, type, $"{path}{p.Name}.")
+                : new[] { path + p.Name });
+        }
+
+        // ---- found by the release review ----------------------------------------------------------
+
+        [Fact]
+        public async Task GetFTDailyDexRates_WithDailyRateOnDex_SendsBothArgumentsAndReadsTheRate()
+        {
+            var (api, http) = Replay("ft-daily-dex-rates");
+            var parameters = new FTDailyDexRateRequestParameters { PageSize = 1 };
+            parameters.OptionalParameters.FtDailyRateOnDex = new CurrencyDexIncluder(1, 1);
+
+            var result = await api.FT.GetFTDailyDexRatesAsync(Hash, parameters);
+
+            Assert.Equal($"{Base}/ft/{Hash}/daily-dex-rates?includes=ft_daily_rate(1,1)&page=1&page_size=1", http.Url);
+            Assert.True(Assert.Single(result!.Data).FtDailyRate > 0);
+        }
+
+        [Fact]
+        public async Task RawMarketData_InTolerantMode_IsReadAsInStrictMode()
+        {
+            var strict = (await Replay("contract-packages-market-data").Api.Contract.GetContractPackagesAsync())!.Data[0].TokenMarketData[0]["timestamp"]!;
+            var tolerant = (await Replay("contract-packages-market-data", tolerant: true).Api.Contract.GetContractPackagesAsync())!.Data[0].TokenMarketData[0]["timestamp"]!;
+
+            Assert.Equal(strict.Type, tolerant.Type);
+            Assert.Equal(DateTimeKind.Utc, tolerant.Value<DateTime>().Kind);
+            Assert.Equal(strict.Value<DateTime>(), tolerant.Value<DateTime>());
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task GetAccountUndelegations_WithNoMatches_GivesAnEmptyListNotNull(bool tolerant)
+        {
+            var (api, _) = Replay("undelegations-empty", tolerant);
+            Assert.Empty((await api.Delegate.GetAccountUndelegationsAsync("0203"))!.Data);
         }
 
         // ---- dApps --------------------------------------------------------------------------------
@@ -187,7 +242,7 @@ namespace CSPR.Cloud.Net.Tests
         [InlineData(true)]
         public async Task FeedTransactions_WithNoMatches_GiveAnEmptyListNotNull(bool tolerant)
         {
-            // The API answers "data": null here, where its other lists answer [].
+            // The API answers "data": null here, where most lists answer [].
             var (dappApi, dappHttp) = Replay("feed-empty", tolerant);
             var (accountApi, _) = Replay("feed-empty", tolerant);
 

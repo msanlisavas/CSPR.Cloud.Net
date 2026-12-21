@@ -35,7 +35,7 @@ namespace CSPR.Cloud.Net.Objects.Ft
         public string Volume { get; set; }
 
         /// <summary>
-        /// Volume as a raw token amount. A string because it carries more decimals than <see cref="decimal"/> can hold.
+        /// Volume in whole tokens, with the decimals already applied. A string because it carries more decimals than <see cref="decimal"/> can hold.
         /// </summary>
         [JsonProperty("token_volume")]
         public string TokenVolume { get; set; }

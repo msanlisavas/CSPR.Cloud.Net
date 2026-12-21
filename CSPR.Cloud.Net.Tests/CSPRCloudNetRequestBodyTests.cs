@@ -105,6 +105,7 @@ namespace CSPR.Cloud.Net.Tests
         [Theory]
         [InlineData(TransactionJson)]
         [InlineData("{\"transaction\":" + TransactionJson + "}")]
+        [InlineData("{\"transaction\":" + TransactionJson + ",\"note\":1}")]
         public async Task CreateAwaitingTransaction_SendsOneTransactionProperty(string transaction)
         {
             var handler = new RecordingHandler("{\"data\":true}");

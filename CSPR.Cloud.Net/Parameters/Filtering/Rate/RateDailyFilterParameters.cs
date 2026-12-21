@@ -9,13 +9,13 @@ namespace CSPR.Cloud.Net.Parameters.Filtering.Rate
     public class RateDailyFilterParameters
     {
         /// <summary>
-        /// Start of the range.
+        /// Start of the range. The API requires both ends or neither.
         /// </summary>
         [JsonProperty("from")]
         public DateTime? From { get; set; }
 
         /// <summary>
-        /// End of the range.
+        /// End of the range. The API requires both ends or neither.
         /// </summary>
         [JsonProperty("to")]
         public DateTime? To { get; set; }

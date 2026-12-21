@@ -11,8 +11,9 @@ namespace CSPR.Cloud.Net.Parameters.Sorting.Rate
     {
         /// <summary>
         /// Gets or sets a value indicating whether to order by creation date. Set it to true to sort by creation date.
+        /// Sent as <c>tracked_at</c>, the name the API sorts by; it ignores <c>created</c>.
         /// </summary>
-        [JsonProperty("created")]
+        [JsonProperty("tracked_at")]
         public bool OrderByCreated { get; set; } = false;
 
     }

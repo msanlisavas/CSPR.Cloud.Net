@@ -589,10 +589,10 @@ var rated = await client.Mainnet.Swap.GetSwapsAsync(new SwapRequestParameters
     OptionalParameters = new SwapOptionalParameters { FtRate = new CurrencyDexIncluder(currencyId: 1, dexId: 1) }
 });
 
-// Trading volume of pairs over the last 24 hours
+// Trading volume of pairs over the last 24 hours (both filters are required)
 var pairVolumes = await client.Mainnet.Swap.GetPair24hVolumesAsync(new Pair24hVolumesRequestParameters
 {
-    FilterParameters = new Pair24hVolumesFilterParameters { CurrencyId = "1" }
+    FilterParameters = new Pair24hVolumesFilterParameters { ContractPackageHashes = { "pair-contract-package-hash..." }, CurrencyId = "1" }
 });
 ```
 
@@ -600,7 +600,7 @@ var pairVolumes = await client.Mainnet.Swap.GetPair24hVolumesAsync(new Pair24hVo
 ```csharp
 // Resolve a CSPR.name to an account hash
 var resolution = await client.Mainnet.CsprName.GetCsprNameResolutionAsync("example.cspr");
-// Returns Response<CsprNameResolutionData> with name_token_id, name, resolved_hash, is_primary, expires_at
+// Returns CsprNameResolutionData with name_token_id, name, resolved_hash, is_primary, expires_at
 
 // --- v4.4.0 ---
 // Names that resolve to an account, and one name with its resolved public key
@@ -628,7 +628,7 @@ var approved = await client.Mainnet.AwaitingDeploy.AddAwaitingDeployApprovalsAsy
 
 // Get an awaiting deploy by hash
 var deploy = await client.Mainnet.AwaitingDeploy.GetAwaitingDeployAsync("deploy-hash...");
-// Returns Response<AwaitingDeployData> with deploy (JObject)
+// Returns AwaitingDeployData with deploy (JObject)
 ```
 
 ### AwaitingTransaction (v4.4.0)
