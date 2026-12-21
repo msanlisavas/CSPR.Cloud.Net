@@ -23,7 +23,7 @@ var client = new CasperCloudRestClient(config);
 
 // Use Mainnet or Testnet
 var account = await client.Mainnet.Account.GetAccountAsync("01abc...");
-var validators = await client.Testnet.Validator.GetValidatorsAsync(new ValidatorsRequestParameters());
+var blocks = await client.Testnet.Block.GetBlocksAsync(new BlockRequestParameters { PageSize = 25 });
 ```
 
 ## Available Endpoints
@@ -111,9 +111,9 @@ var blocks = await client.Mainnet.Block.GetBlocksAsync(new BlockRequestParameter
 {
     PageNumber = 1,
     PageSize = 25,
-    SortingParameters = new BlockSortingParameters
+    Sorting = new BlockSortingParameters
     {
-        OrderByHeight = true,
+        OrderByBlockHeight = true,
         SortType = SortType.Descending
     }
 });
@@ -136,10 +136,13 @@ var validatorBlocks = await client.Mainnet.Block.GetValidatorBlocksAsync(
 
 ### Validator
 ```csharp
+// The API needs an era here, and only keeps recent ones
+var era = (await client.Mainnet.Auction.GetAuctionMetricsAsync()).Data.CurrentEraId.ToString();
+
 // Get single validator
 var validator = await client.Mainnet.Validator.GetValidatorAsync(
     "01publicKey...",
-    new ValidatorRequestParameters());
+    new ValidatorRequestParameters { FilterParameters = new ValidatorFilterParameters { EraId = era } });
 
 // Get all validators
 var validators = await client.Mainnet.Validator.GetValidatorsAsync(new ValidatorsRequestParameters
@@ -147,6 +150,7 @@ var validators = await client.Mainnet.Validator.GetValidatorsAsync(new Validator
     PageSize = 100,
     FilterParameters = new ValidatorsFilterParameters
     {
+        EraId = era,
         IsActive = true
     },
     SortingParameters = new ValidatorsSortingParameters
@@ -261,7 +265,7 @@ var rewards = await client.Mainnet.Delegate.GetAccountDelegatorRewardsAsync(
     new AccountDelegatorRewardRequestParameters());
 
 // Get total delegation rewards
-var total = await client.Mainnet.Delegate.GetTotalAccountDelegationRewardsAsync("01publicKey...");
+var total = await client.Mainnet.Delegate.GetTotalAccountDelegationRewards("01publicKey...");
 
 // Get purse delegations
 var purseDelegations = await client.Mainnet.Delegate.GetPurseDelegationsAsync(
@@ -293,7 +297,7 @@ var transfers = await client.Mainnet.Transfer.GetAccountTransfersAsync(
     "01publicKey...",
     new TransferAccountRequestParameters
     {
-        SortingParameters = new TransferSortingParameters
+        SortingParameters = new TransferAccountSortingParameters
         {
             OrderByTimestamp = true,
             SortType = SortType.Descending
@@ -381,7 +385,7 @@ var nfts = await client.Mainnet.NFT.GetAccountNFTsAsync(
     {
         OptionalParameters = new NFTOptionalParameters
         {
-            OffchainMetadata = true
+            ContractPackage = true
         }
     });
 
@@ -414,21 +418,21 @@ var tokenActions = await client.Mainnet.NFT.GetNFTActionsByTrackingIdAsync("trac
 ### FT (Fungible Tokens)
 ```csharp
 // Get fungible token actions
-var actions = await client.Mainnet.FT.GetFungibleTokenActionsAsync(
+var actions = await client.Mainnet.FT.GetFTActionsAsync(
     new FTActionRequestParameters());
 
 // Get account's FT actions
-var accountActions = await client.Mainnet.FT.GetAccountFungibleTokenActionsAsync(
+var accountActions = await client.Mainnet.FT.GetAccountFTActionsAsync(
     "01publicKey...",
     new FTAccountActionRequestParameters());
 
 // Get account's FT ownership (balances)
-var balances = await client.Mainnet.FT.GetAccountFungibleTokenOwnershipAsync(
+var balances = await client.Mainnet.FT.GetAccountFTOwnershipAsync(
     "01publicKey...",
     new FTAccountOwnershipRequestParameters());
 
 // Get contract package FT ownership
-var holders = await client.Mainnet.FT.GetContractPackageFungibleTokenOwnershipAsync(
+var holders = await client.Mainnet.FT.GetContractPackageFTOwnershipAsync(
     "contract-package-hash...",
     new FTContractPackageOwnershipRequestParameters());
 
@@ -453,7 +457,7 @@ var dailyRate = await client.Mainnet.FT.GetFTDailyRateLatestAsync(
 // Get historical daily FT rates
 var dailyRates = await client.Mainnet.FT.GetFTDailyRatesAsync(
     "contract-package-hash...",
-    new FTDailyRateRequestParameters());
+    new FTDailyRateRequestParameters { FilterParameters = new FTRateFilterParameters { CurrencyId = "1" } });
 
 // Get latest FT DEX rate (token-to-token)
 var dexRate = await client.Mainnet.FT.GetFTDexRateLatestAsync(
@@ -463,7 +467,7 @@ var dexRate = await client.Mainnet.FT.GetFTDexRateLatestAsync(
 // Get historical FT DEX rates
 var dexRates = await client.Mainnet.FT.GetFTDexRatesAsync(
     "source-contract-package-hash...",
-    new FTDexRateRequestParameters());
+    new FTDexRateRequestParameters { FilterParameters = new FTDexRateFilterParameters { TargetContractPackageHash = "target-hash..." } });
 
 // Get latest daily FT DEX rate
 var dailyDexRate = await client.Mainnet.FT.GetFTDailyDexRateLatestAsync(
@@ -473,7 +477,7 @@ var dailyDexRate = await client.Mainnet.FT.GetFTDailyDexRateLatestAsync(
 // Get historical daily FT DEX rates
 var dailyDexRates = await client.Mainnet.FT.GetFTDailyDexRatesAsync(
     "source-contract-package-hash...",
-    new FTDailyDexRateRequestParameters());
+    new FTDailyDexRateRequestParameters { FilterParameters = new FTDexRateFilterParameters { TargetContractPackageHash = "target-hash..." } });
 
 // --- v4.4.0 ---
 // Token balances across all owners
@@ -494,29 +498,33 @@ var latestVolume = await client.Mainnet.FT.GetFTDailyVolumeLatestAsync("contract
 
 ### Bidder
 ```csharp
+// The API needs an era here, and only keeps recent ones
+var era = (await client.Mainnet.Auction.GetAuctionMetricsAsync()).Data.CurrentEraId.ToString();
+
 // Get bidder info
 var bidder = await client.Mainnet.Bidder.GetBidderAsync(
     "01publicKey...",
-    new BidderRequestParameters());
+    new BidderRequestParameters { FilterParameters = new BidderFilterParameters { EraId = era } });
 
-// Get all bidders
+// Get active bidders
 var bidders = await client.Mainnet.Bidder.GetBiddersAsync(new BiddersRequestParameters
 {
     FilterParameters = new BiddersFilterParameters
     {
-        AuctionStatus = AuctionStatus.ActiveValidator
+        EraId = era,
+        IsActive = true
     }
 });
 ```
 
 ### Rate
 ```csharp
-// Get current CSPR rate
-var rate = await client.Mainnet.Rate.GetCurrentCurrencyRateAsync("usd");
+// Get current CSPR rate. Currencies go by id (1 is USD), see GetCurrenciesAsync
+var rate = await client.Mainnet.Rate.GetCurrentCurrencyRateAsync("1");
 
 // Get historical rates
 var history = await client.Mainnet.Rate.GetHistoricalCurrencyRatesAsync(
-    "usd",
+    "1",
     new RateHistoricalRequestParameters());
 
 // Get supported currencies
@@ -567,7 +575,7 @@ var swaps = await client.Mainnet.Swap.GetSwapsAsync(new SwapRequestParameters
     PageSize = 25,
     FilterParameters = new SwapFilterParameters
     {
-        ContractPackageHash = new List<string> { "contract-package-hash..." },
+        TokenContractPackageHashes = new List<string> { "contract-package-hash..." },
         DexIds = new List<string> { "1" }
     },
     SortingParameters = new SwapSortingParameters
@@ -577,8 +585,8 @@ var swaps = await client.Mainnet.Swap.GetSwapsAsync(new SwapRequestParameters
     },
     OptionalParameters = new SwapOptionalParameters
     {
-        FromTokenContractPackage = true,
-        ToTokenContractPackage = true
+        Token0ContractPackage = true,
+        Token1ContractPackage = true
     }
 });
 
@@ -672,19 +680,23 @@ var state = await client.Mainnet.Network.GetNetworkStateAsync();
 
 ### Single Item Response
 ```csharp
-Response<T> response = await client.Mainnet.Account.GetAccountAsync("01abc...");
-AccountData account = response.Data;
+// Many methods return the item itself (null when the API answers 404)
+AccountData account = await client.Mainnet.Account.GetAccountAsync("01abc...");
+
+// Others wrap it: auction metrics, supply, current rate, and a single account info, deploy, NFT or validator
+Response<AuctionMetricsData> response = await client.Mainnet.Auction.GetAuctionMetricsAsync();
+AuctionMetricsData metrics = response.Data;
 ```
 
 ### List Response
 ```csharp
-ListResponse<T> response = await client.Mainnet.NFT.GetNFTStandardsAsync();
+ListResponse<NFTStandardData> response = await client.Mainnet.NFT.GetNFTStandardsAsync();
 List<NFTStandardData> standards = response.Data;
 ```
 
 ### Paginated Response
 ```csharp
-PaginatedResponse<T> response = await client.Mainnet.Account.GetAccountsAsync(params);
+PaginatedResponse<AccountData> response = await client.Mainnet.Account.GetAccountsAsync(parameters);
 List<AccountData> accounts = response.Data;
 int totalItems = response.ItemCount;
 int totalPages = response.PageCount;
@@ -700,7 +712,7 @@ re-fetch, re-fail and never advance:
 var config = new CasperCloudClientConfig("your-api-key") { TolerateMalformedRows = true };
 var client = new CasperCloudRestClient(config);
 
-var page = await client.Mainnet.Transfer.GetAccountTransfersAsync(accountHash, params);
+var page = await client.Mainnet.Transfer.GetAccountTransfersAsync(accountHash, parameters);
 if (page.SkippedItemCount > 0)
 {
     // The page is INCOMPLETE. Do not advance a high-water mark past it, or the skipped
@@ -719,7 +731,7 @@ trusted at all. `SkippedItemCount` is `0` when the option is off, and lives on b
 
 ### Pagination (all list endpoints)
 ```csharp
-var params = new AccountsRequestParameters
+var parameters = new AccountsRequestParameters
 {
     PageNumber = 1,      // Default: 1
     PageSize = 50        // Default: 10, Max: 250
@@ -1251,12 +1263,15 @@ using CSPR.Cloud.Net.Enums;
 var config = new CasperCloudClientConfig("your-api-key");
 var client = new CasperCloudRestClient(config);
 
+// Validators are served per era, and only recent eras are available
+var era = (await client.Mainnet.Auction.GetAuctionMetricsAsync()).Data.CurrentEraId.ToString();
+
 // Get top 10 validators by total stake with account info + CSPR.name
 var validators = await client.Mainnet.Validator.GetValidatorsAsync(new ValidatorsRequestParameters
 {
     PageNumber = 1,
     PageSize = 10,
-    FilterParameters = new ValidatorsFilterParameters { IsActive = true },
+    FilterParameters = new ValidatorsFilterParameters { EraId = era, IsActive = true },
     SortingParameters = new ValidatorsSortingParameters
     {
         OrderByTotalStake = true,
@@ -1276,7 +1291,7 @@ foreach (var validator in validators.Data)
     var stakeCspr = (decimal)stakeMotes / 1_000_000_000m;
 
     var displayName = validator.CsprName
-        ?? validator.AccountInfo?.Info?.Name
+        ?? validator.AccountInfo?.Info?.Owner?.Name
         ?? validator.PublicKey;
 
     Console.WriteLine($"{displayName}");

@@ -56,6 +56,20 @@ var swaps = await client.Mainnet.Swap.GetSwapsAsync(new SwapRequestParameters
 - `GetCurrentCurrencyRateAsync` calls the documented `/rates/{id}/latest` instead of `/rates/{id}/amount`. The result is the same, but a mock or allowlist that matches the URL needs updating.
 - Code that implements `INetworkEndpoint` itself, such as a hand-written test double, must add `Dapp`, `Network` and `AwaitingTransaction`.
 
+### v4.3.0
+Several properties were bound to JSON keys the API never sends, so they were always null or 0. Four now carry their real values, and the ones the API never fills are deprecated. No breaking changes.
+
+**Fixes**
+- `UndelegationData`: `DelegatorIdentifier`, `EraOfCreation` and `DelegatorIdentifierTypeId` are filled. The last one read 0 on every row, which reported every purse withdrawal as a public-key withdrawal.
+- `ValidatorPerformanceData.AverageScore` is filled, also on `ValidatorData.AveragePerformance` and `BidderData.AveragePerformance`.
+
+**Deprecated** (marked `[Obsolete]` because the API never sends them)
+- `AccountData.UndelegatedBalance`: use `UndelegatingBalance`.
+- `UndelegationData.AccountInfo` and `CentralizedAccountInfo`: the endpoint only supports the validator's account info.
+- `ValidatorData.PendingUnstakingAmount`
+- `SwapData.Token0FtRate` and `Token1FtRate`: working since v4.4.0 through `SwapOptionalParameters.FtRate`.
+- The four `ContractResponse<T>` envelope properties: the values are in `Data`.
+
 ### v4.2.1
 Wire-correctness fix, live-verified against `x402-facilitator.cspr.cloud`: `X402CasperAuthorization.ValidAfter`/`ValidBefore` are now **strings** (decimal unix seconds) — the facilitator's Go parser types them as strings and rejects JSON numbers with `invalid_exact_casper_malformed_payload`. Breaking only for 4.2.0 code that read these two properties as `long?` (released hours earlier).
 
@@ -375,23 +389,12 @@ To create an instance of the `CasperCloudRestClient`, you need to provide your A
    - `HttpClient`
    - `ILoggerFactory` from Microsoft.Extensions.Logging
 
-### 2. **Create a Configuration Class**
+### 2. **Create the Configuration**
 
    Create an instance of the `CasperCloudClientConfig` class with your API key.
 
-   ```
-   public class CasperCloudClientConfig
-   {
-       public string ApiKey { get; set; }
-
-       public CasperCloudClientConfig(string apiKey)
-       {
-           if (string.IsNullOrEmpty(apiKey))
-               throw new ArgumentException("API key is required.", nameof(apiKey));
-
-           ApiKey = apiKey;
-       }
-   }
+   ```csharp
+   var config = new CasperCloudClientConfig("your-api-key");
    ```
 
    Optionally set `TolerateMalformedRows` (v4.0.0+) so a single unusable row in a response's
@@ -636,13 +639,16 @@ Parameters and properties differ for each request depending on the endpoint.
 Here's an example of how to initialize and use parameterized requests for the `Validators` endpoint:
 
 ```
+// Validators and bidders are served per era, and only recent eras are available
+var metrics = await _restClient.Testnet.Auction.GetAuctionMetricsAsync();
+
 // Initialize the request parameters
 var parameters = new ValidatorsRequestParameters
 {
-    // Result is filtered for EraId = 14027 and IsActive = true
+    // Result is filtered for the current era and IsActive = true
     FilterParameters = new ValidatorsFilterParameters
     {
-        EraId = "14027",
+        EraId = metrics.Data.CurrentEraId.ToString(),
         IsActive = true
     },
     // Result will include AccountInfo, CentralizedAccountInfo and AveragePerformance Entities
