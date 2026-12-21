@@ -356,12 +356,12 @@ namespace CSPR.Cloud.Net.Tests
                 {
                     ProposerAccountInfo = true
                 },
-                //PageNumber = 1,
-                //PageSize = 10
+                // Only about half of the proposers have account info, so one block is not enough.
+                PageSize = 100
 
             };
             var result = await _restClient.Testnet.Block.GetBlocksAsync(parameters);
-            Assert.True(result.Data[0].ProposerAccountInfo != null);
+            Assert.Contains(result.Data, block => block.ProposerAccountInfo != null);
 
         }
         [Fact]
