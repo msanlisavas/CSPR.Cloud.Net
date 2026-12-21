@@ -1,0 +1,16 @@
+{
+  "data": [
+    {
+      "account_info": null,
+      "centralized_account_info": null,
+      "contract_package_hash": "50d4d8cfff221e0084c461de81adfec06f04c6601cf4419ea56b9dc823f45488",
+      "owner_cspr_name": "joer.cspr",
+      "owner_hash": "d9770738fb8fe53856f2fbaf67a8c57edf5cc33c1f74dfa960913716b43236fa",
+      "owner_public_key": "02034a40d863d6d83356957f9d28efcd1a0b5fd025d70c95a9ce3c308a897ec2fa75",
+      "owner_type": 0,
+      "tokens_number": 1
+    }
+  ],
+  "item_count": 1,
+  "page_count": 1
+}

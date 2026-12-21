@@ -95,5 +95,23 @@ namespace CSPR.Cloud.Net.Objects.Account
         /// </summary>
         [JsonProperty("rank")]
         public uint? Rank { get; set; }
+
+        /// <summary>
+        /// Combined key weight required to send a transaction from the account.
+        /// </summary>
+        [JsonProperty("deployment_threshold")]
+        public ulong? DeploymentThreshold { get; set; }
+
+        /// <summary>
+        /// Combined key weight required to change the account keys.
+        /// </summary>
+        [JsonProperty("key_management_threshold")]
+        public ulong? KeyManagementThreshold { get; set; }
+
+        /// <summary>
+        /// Balance at genesis in motes. Null for accounts created later.
+        /// </summary>
+        [JsonProperty("genesis_balance")]
+        public string GenesisBalance { get; set; }
     }
 }

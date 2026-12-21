@@ -1,0 +1,69 @@
+{
+  "data": [
+    {
+      "block_height": 9825822,
+      "contract_package": {
+        "coingecko_id": null,
+        "contract_package_hash": "50d4d8cfff221e0084c461de81adfec06f04c6601cf4419ea56b9dc823f45488",
+        "dapp_id": "3d2f1e9082c3606c2db73e32d6392950cb62668af426e6d9c2ba4a1b8abd67d7",
+        "description": "Name ownership and expiration registry.",
+        "icon_url": "https://casper-assets.s3.amazonaws.com/contracts/csprname.png",
+        "is_contract_info_approved": true,
+        "is_featured": false,
+        "is_suspicious": false,
+        "latest_version_contract_type_id": 10,
+        "metadata": {
+          "name": "CSPR.name",
+          "symbol": "NAME"
+        },
+        "name": "CSPR.name",
+        "owner_hash": "b2480ab6a679b3dca7318c71cbf0565a64db34de103bb2861114c401e99b57da",
+        "owner_public_key": "010f6740b4acf93bedd2525b3e4394ddc342a06aa14278857d81b910a6b8adbfe7",
+        "timestamp": "2025-07-15T15:56:18Z",
+        "website_url": "https://cspr.name"
+      },
+      "contract_package_hash": "50d4d8cfff221e0084c461de81adfec06f04c6601cf4419ea56b9dc823f45488",
+      "cspr_name_resolutions": [
+        {
+          "expires_at": "2031-12-06T18:00:00Z",
+          "is_primary": true,
+          "is_root": true,
+          "name": "joer.cspr",
+          "name_token_id": "18308596355114708298183491015823059917575258926075263878939519746018189557862",
+          "resolved_hash": "d9770738fb8fe53856f2fbaf67a8c57edf5cc33c1f74dfa960913716b43236fa",
+          "updated_at": "2026-12-06T17:43:51Z"
+        }
+      ],
+      "is_burned": false,
+      "media": {
+        "content_type": "image/png",
+        "preview_images_uri": {
+          "icon": "https://media.cspr.cloud/50d4d8cfff221e0084c461de81adfec06f04c6601cf4419ea56b9dc823f45488/18308596355114708298183491015823059917575258926075263878939519746018189557862/image_32x32.png",
+          "medium": "https://media.cspr.cloud/50d4d8cfff221e0084c461de81adfec06f04c6601cf4419ea56b9dc823f45488/18308596355114708298183491015823059917575258926075263878939519746018189557862/image_768x768.png"
+        },
+        "uri": "https://cspr.name/token.png"
+      },
+      "offchain_metadata": null,
+      "offchain_metadata_status": 0,
+      "onchain_metadata": {
+        "asset_uri": "https://cspr.name/token.png",
+        "expiration": "1954346400000000",
+        "name": "joer",
+        "resolver": "hash-2c41427f79cc69456a9ad38e8cb379cb0f1084f17c467b17ccb389346fd2c139"
+      },
+      "owner_account_info": null,
+      "owner_centralized_account_info": null,
+      "owner_cspr_name": "joer.cspr",
+      "owner_hash": "d9770738fb8fe53856f2fbaf67a8c57edf5cc33c1f74dfa960913716b43236fa",
+      "owner_type": 0,
+      "preview_images_preparation_status": 4,
+      "timestamp": "2026-12-06T17:41:45Z",
+      "token_id": "18308596355114708298183491015823059917575258926075263878939519746018189557862",
+      "token_standard_id": 3,
+      "tracking_id": 2957086,
+      "updated_at": "2026-12-06T17:42:20Z"
+    }
+  ],
+  "item_count": 1560,
+  "page_count": 1560
+}

@@ -44,5 +44,34 @@ namespace CSPR.Cloud.Net.Parameters.OptionalParameters.Ft
         [JsonProperty("to_cspr_name")]
         public bool ToCsprName { get; set; } = false;
 
+        /// <summary>
+        /// Include the account info of the source.
+        /// </summary>
+        [JsonProperty("from_account_info")]
+        public bool FromAccountInfo { get; set; } = false;
+
+        /// <summary>
+        /// Include the account info of the target.
+        /// </summary>
+        [JsonProperty("to_account_info")]
+        public bool ToAccountInfo { get; set; } = false;
+
+        /// <summary>
+        /// Include the centralized account info of the source.
+        /// </summary>
+        [JsonProperty("from_centralized_account_info")]
+        public bool FromCentralizedAccountInfo { get; set; } = false;
+
+        /// <summary>
+        /// Include the centralized account info of the target.
+        /// </summary>
+        [JsonProperty("to_centralized_account_info")]
+        public bool ToCentralizedAccountInfo { get; set; } = false;
+
+        /// <summary>
+        /// Include the CSPR rate in this currency identifier.
+        /// </summary>
+        [JsonProperty("rate")]
+        public int? Rate { get; set; }
     }
 }

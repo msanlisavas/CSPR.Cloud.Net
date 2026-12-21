@@ -1,8 +1,12 @@
 ﻿using CSPR.Cloud.Net.Enums;
+using CSPR.Cloud.Net.Objects.AccountInfo;
 using CSPR.Cloud.Net.Objects.Args;
+using CSPR.Cloud.Net.Objects.CentralizedAccountInfo;
 using CSPR.Cloud.Net.Objects.Contract;
+using CSPR.Cloud.Net.Objects.CsprName;
 using Newtonsoft.Json;
 using System;
+using System.Collections.Generic;
 
 namespace CSPR.Cloud.Net.Objects.Nft
 {
@@ -96,5 +100,47 @@ namespace CSPR.Cloud.Net.Objects.Nft
         /// </summary>
         [JsonProperty("owner_public_key")]
         public string OwnerPublicKey { get; set; }
+
+        /// <summary>
+        /// Original media and preview images. Null until the media is prepared.
+        /// </summary>
+        [JsonProperty("media")]
+        public NFTMediaData Media { get; set; }
+
+        /// <summary>
+        /// Preparation status of the preview images, see <c>NFT.GetNFTPreviewImagesPreparationStatusesAsync</c>.
+        /// </summary>
+        [JsonProperty("preview_images_preparation_status")]
+        public int? PreviewImagesPreparationStatus { get; set; }
+
+        /// <summary>
+        /// When the token record last changed.
+        /// </summary>
+        [JsonProperty("updated_at")]
+        public DateTime? UpdatedAt { get; set; }
+
+        /// <summary>
+        /// Primary CSPR.name of the owner. Filled when requested.
+        /// </summary>
+        [JsonProperty("owner_cspr_name")]
+        public string OwnerCsprName { get; set; }
+
+        /// <summary>
+        /// Account info of the owner. Filled when requested.
+        /// </summary>
+        [JsonProperty("owner_account_info")]
+        public AccountInfoData OwnerAccountInfo { get; set; }
+
+        /// <summary>
+        /// Centralized account info of the owner. Filled when requested.
+        /// </summary>
+        [JsonProperty("owner_centralized_account_info")]
+        public CentralizedAccountInfoData OwnerCentralizedAccountInfo { get; set; }
+
+        /// <summary>
+        /// Resolutions of the CSPR.name the token represents. Filled when requested.
+        /// </summary>
+        [JsonProperty("cspr_name_resolutions")]
+        public List<CsprNameResolutionData> CsprNameResolutions { get; set; }
     }
 }

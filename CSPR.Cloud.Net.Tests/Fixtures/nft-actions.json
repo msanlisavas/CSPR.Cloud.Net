@@ -1,0 +1,28 @@
+{
+  "data": [
+    {
+      "block_height": 9914802,
+      "contract_package_hash": "50d4d8cfff221e0084c461de81adfec06f04c6601cf4419ea56b9dc823f45488",
+      "deploy_hash": "52be824af3652d61c45961751cf7ecab2fb5310a1fc83455f693e0c42f0ae9cb",
+      "from_account_info": null,
+      "from_centralized_account_info": null,
+      "from_cspr_name": "ortiz.cspr",
+      "from_hash": "5709bd268c6752858bc5fd91fe55659f6a7e4b95ec0629796b68f46112352600",
+      "from_public_key": "0202bea2bc7ed486886e4b49df3402d375b5c51c155cfccdc6a4fd6a2c11ec4f1a59",
+      "from_type": 0,
+      "nft_action_id": 5,
+      "rate": 0.00153396,
+      "timestamp": "2026-12-15T00:00:01Z",
+      "to_account_info": null,
+      "to_centralized_account_info": null,
+      "to_cspr_name": "ortiz.cspr",
+      "to_hash": "5709bd268c6752858bc5fd91fe55659f6a7e4b95ec0629796b68f46112352600",
+      "to_public_key": "0202bea2bc7ed486886e4b49df3402d375b5c51c155cfccdc6a4fd6a2c11ec4f1a59",
+      "to_type": 0,
+      "token_id": "61034151819249552033630802325861137304892167353573156105294099460924319160214",
+      "token_tracking_id": 2004633
+    }
+  ],
+  "item_count": 2960,
+  "page_count": 12
+}

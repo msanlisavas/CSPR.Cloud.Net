@@ -15,5 +15,10 @@ namespace CSPR.Cloud.Net.Parameters.Sorting.Contract
         [JsonProperty("timestamp")]
         public bool OrderByTimestamp { get; set; } = false;
 
+        /// <summary>
+        /// Sort by the number of transactions. Request <c>ActivityNum</c> as well. Honoured by the contract package list only.
+        /// </summary>
+        [JsonProperty("activity_number")]
+        public bool OrderByActivityNumber { get; set; } = false;
     }
 }

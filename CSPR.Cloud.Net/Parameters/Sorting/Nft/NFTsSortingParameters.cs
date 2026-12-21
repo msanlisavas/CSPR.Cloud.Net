@@ -1,4 +1,5 @@
 using CSPR.Cloud.Net.Parameters.Sorting.Abstract;
+using Newtonsoft.Json;
 
 namespace CSPR.Cloud.Net.Parameters.Sorting.Nft
 {
@@ -8,5 +9,10 @@ namespace CSPR.Cloud.Net.Parameters.Sorting.Nft
     /// </summary>
     public class NFTsSortingParameters : TimestampSortingParameters
     {
+        /// <summary>
+        /// Sort by token identifier.
+        /// </summary>
+        [JsonProperty("token_id")]
+        public bool OrderByTokenId { get; set; } = false;
     }
 }

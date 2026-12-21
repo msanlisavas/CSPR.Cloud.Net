@@ -1,0 +1,19 @@
+{
+  "data": [
+    {
+      "contract_package_hash": "99227bb4082ce12f9198651c7eec88dbdb290030da1dfe17cef487bd7d2fe68b",
+      "token0_contract_package_hash": "8df5d26790e18cf0404502c62ce5dc9025800ad6975c97466e20506c39c505b6",
+      "token1_contract_package_hash": "a4f6d5e6ce046b7e8e32356b1395b69573ba2481fc86b85f9183f149366b60f1",
+      "volume": "166.101636315410640000",
+      "currency_id": 1,
+      "dex_ids": [
+        1
+      ],
+      "token0_volume": "117467.248974024000000000",
+      "token1_volume": "107648.662992518000000000",
+      "timestamp": "2026-12-21T07:15:50Z"
+    }
+  ],
+  "item_count": 1,
+  "page_count": 1
+}

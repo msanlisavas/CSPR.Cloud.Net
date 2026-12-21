@@ -1,4 +1,5 @@
-﻿using CSPR.Cloud.Net.Parameters.General;
+﻿using CSPR.Cloud.Net.Parameters.Filtering.Contract;
+using CSPR.Cloud.Net.Parameters.General;
 using CSPR.Cloud.Net.Parameters.OptionalParameters.Contract;
 using CSPR.Cloud.Net.Parameters.Sorting.Contract;
 
@@ -24,8 +25,10 @@ namespace CSPR.Cloud.Net.Parameters.Wrapper.Contract
         /// <summary>
         /// Initializes a new instance of the <see cref="AccountContractPackageRequestParameters"/> class.
         /// </summary>
+        public AccountContractPackageFilterParameters FilterParameters { get; set; }
         public AccountContractPackageRequestParameters()
         {
+            FilterParameters = new AccountContractPackageFilterParameters();
             SortingParameters = new ContractPackageSortingParameters();
             OptionalParameters = new ContractPackageOptionalParameters();
         }

@@ -1,0 +1,48 @@
+{
+  "data": [
+    {
+      "account_info": null,
+      "activity_number": 48108,
+      "centralized_account_info": {
+        "account_hash": "d5e4ed91669ee7fc6652a9a86b0e80d0808fcde3e2df184539b7f9f004f8876e",
+        "avatar_url": "https://casper-assets.s3.us-east-1.amazonaws.com/accounts/wise.png",
+        "name": "Wise",
+        "url": "https://casper.wiselending.com/liquid-staking"
+      },
+      "coingecko_id": null,
+      "contract_package_hash": "a4f6d5e6ce046b7e8e32356b1395b69573ba2481fc86b85f9183f149366b60f1",
+      "cspr_name": null,
+      "dapp": {
+        "created_at": "2026-09-03T00:00:00Z",
+        "description": "Staked CSPR is a liquid staking token on the Casper Network. Each token represents a proportionate share of the staked CSPR held by the contract, so your CSPR stays staked while you hold a\n  transferable token, instead of keeping your funds locked in regular delegation.",
+        "icon_url": "https://casper-assets.s3.amazonaws.com/contracts/staked-cspr.png",
+        "id": "7ba72c443479010e21d821968a065c33fdf791abbefc79c7df5dae7b26baae9e",
+        "name": "Staked CSPR",
+        "primary_contract_owner_hash": "d5e4ed91669ee7fc6652a9a86b0e80d0808fcde3e2df184539b7f9f004f8876e",
+        "primary_contract_package_hash": "a4f6d5e6ce046b7e8e32356b1395b69573ba2481fc86b85f9183f149366b60f1",
+        "website_url": "https://casper.wiselending.com/liquid-staking"
+      },
+      "dapp_id": "7ba72c443479010e21d821968a065c33fdf791abbefc79c7df5dae7b26baae9e",
+      "description": "Liquid staking token representing a proportionate share of staked CSPR held by this contract",
+      "icon_url": "https://casper-assets.s3.amazonaws.com/contracts/staked-cspr.png",
+      "is_contract_info_approved": true,
+      "is_featured": true,
+      "is_suspicious": false,
+      "latest_version_contract_type_id": 2,
+      "metadata": {
+        "balances_uref": "uref-89a40424b4b06ad86172dcd168b2e64e7c8f979fba04d48292587782fb075e53-007",
+        "decimals": 9,
+        "name": "Staked CSPR",
+        "symbol": "sCSPR",
+        "total_supply_uref": "uref-bdaa838ccab7be306c73f003126777bea61cb59fc0687a75348a03b1e6cf6827-007"
+      },
+      "name": "Staked CSPR",
+      "owner_hash": "d5e4ed91669ee7fc6652a9a86b0e80d0808fcde3e2df184539b7f9f004f8876e",
+      "owner_public_key": "011212b7f998033724f28f0ea34942f9abaab9bd3880312060e9418f77658a5afe",
+      "timestamp": "2026-01-27T11:56:40Z",
+      "website_url": "https://casper.wiselending.com/liquid-staking"
+    }
+  ],
+  "item_count": 1023,
+  "page_count": 512
+}

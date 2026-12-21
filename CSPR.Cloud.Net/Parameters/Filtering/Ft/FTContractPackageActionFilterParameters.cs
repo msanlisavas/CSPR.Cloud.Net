@@ -1,4 +1,5 @@
 ﻿using Newtonsoft.Json;
+using System.Collections.Generic;
 
 namespace CSPR.Cloud.Net.Parameters.Filtering.Ft
 {
@@ -26,5 +27,10 @@ namespace CSPR.Cloud.Net.Parameters.Filtering.Ft
         [JsonProperty("to_block_height")]
         public string ToBlockHeight { get; set; }
 
+        /// <summary>
+        /// Only actions from these deploys.
+        /// </summary>
+        [JsonProperty("deploy_hash")]
+        public List<string> DeployHashes { get; set; } = new List<string>();
     }
 }

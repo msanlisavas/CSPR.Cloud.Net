@@ -1,0 +1,88 @@
+{
+  "data": [
+    {
+      "account_hash": "0019e0df01d32b5ae3d427e5b61f09f849b4a94aa8496f6078310fef71a83bfd",
+      "url": "https://cspr-staking.ch",
+      "is_active": true,
+      "info": {
+        "nodes": [
+          {
+            "location": {
+              "name": "Switzerland",
+              "country": "CH",
+              "latitude": 0,
+              "longitude": 0
+            },
+            "public_key": "013ddd9cd156e49e46431a853a2aef9407d8b1274dba146936d7adb076e95bb9bd",
+            "description": "This validator is running on a bare metal machine with top hardware specifications",
+            "functionality": [
+              "validator"
+            ]
+          }
+        ],
+        "owner": {
+          "name": "CSPR-Staking",
+          "type": [
+            "validator"
+          ],
+          "email": "info@cspr-staking.ch",
+          "social": {
+            "github": "",
+            "medium": "",
+            "reddit": "",
+            "wechat": "",
+            "keybase": "",
+            "twitter": "",
+            "youtube": "",
+            "facebook": "",
+            "telegram": "CSPR_Staking_ch"
+          },
+          "website": "https://cspr-staking.ch",
+          "branding": {
+            "logo": {
+              "svg": "https://cspr-staking.ch/wp-content/uploads/2024/07/CSPR-ani.svg",
+              "png_256": "",
+              "png_1024": ""
+            }
+          },
+          "identity": {
+            "ownership_disclosure_url": "",
+            "casper_association_kyc_url": "",
+            "casper_association_kyc_onchain": ""
+          },
+          "location": {
+            "name": "Switzerland",
+            "country": "CH",
+            "latitude": 0,
+            "longitude": 0
+          },
+          "resources": {
+            "other": [
+              {
+                "url": "https://cspr-staking.ch",
+                "name": ""
+              }
+            ],
+            "privacy_policy_url": "",
+            "code_of_conduct_url": "",
+            "terms_of_service_url": ""
+          },
+          "description": "",
+          "affiliated_accounts": [
+            {
+              "public_key": "013ddd9cd156e49e46431a853a2aef9407d8b1274dba146936d7adb076e95bb9bd"
+            }
+          ]
+        }
+      },
+      "deploy_hash": "0341c19ad943741a2bdb3b74003bd7498262a8c6367446812ddc33bb5c3d3774",
+      "verified_account_hashes": [
+        "0019E0DF01D32B5AE3D427E5B61F09F849B4A94AA8496F6078310FEF71A83BFD"
+      ],
+      "created": "2024-07-13T13:05:22Z",
+      "updated": "2026-02-18T13:09:43Z"
+    }
+  ],
+  "item_count": 3,
+  "page_count": 2
+}

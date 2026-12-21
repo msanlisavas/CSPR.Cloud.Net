@@ -1,6 +1,8 @@
-﻿using CSPR.Cloud.Net.Objects.AccountInfo;
+﻿using CSPR.Cloud.Net.Enums;
+using CSPR.Cloud.Net.Objects.AccountInfo;
 using CSPR.Cloud.Net.Objects.CentralizedAccountInfo;
 using CSPR.Cloud.Net.Objects.Contract;
+using CSPR.Cloud.Net.Objects.Deploy;
 using Newtonsoft.Json;
 
 namespace CSPR.Cloud.Net.Objects.Swap
@@ -70,12 +72,64 @@ namespace CSPR.Cloud.Net.Objects.Swap
         [JsonProperty("token1_contract_package")]
         public ContractPackageData Token1ContractPackage { get; set; }
 
-        [System.Obsolete("Never populated, even when the token0_ft_rate includer is requested. The API silently ignores unknown includer names, so the includer name itself is most likely wrong; pending confirmation with the CSPR.cloud team.")]
         [JsonProperty("token0_ft_rate")]
         public decimal? Token0FtRate { get; set; }
 
-        [System.Obsolete("Never populated, even when the token1_ft_rate includer is requested -- see Token0FtRate.")]
         [JsonProperty("token1_ft_rate")]
         public decimal? Token1FtRate { get; set; }
+
+        /// <summary>
+        /// Identifier shared by the swaps of one route.
+        /// </summary>
+        [JsonProperty("swap_route_id")]
+        public string SwapRouteId { get; set; }
+
+        /// <summary>
+        /// Position of the swap within its route.
+        /// </summary>
+        [JsonProperty("route_hop_index")]
+        public int? RouteHopIndex { get; set; }
+
+        /// <summary>
+        /// Hash of the account or contract that started the swap.
+        /// </summary>
+        [JsonProperty("initiator_hash")]
+        public string InitiatorHash { get; set; }
+
+        /// <summary>
+        /// Type of <see cref="InitiatorHash"/>.
+        /// </summary>
+        [JsonProperty("initiator_type")]
+        public HashType? InitiatorType { get; set; }
+
+        /// <summary>
+        /// Hash of the token 0 owner in the swap.
+        /// </summary>
+        [JsonProperty("token0_owner_hash")]
+        public string Token0OwnerHash { get; set; }
+
+        /// <summary>
+        /// Type of <see cref="Token0OwnerHash"/>.
+        /// </summary>
+        [JsonProperty("token0_owner_type")]
+        public HashType? Token0OwnerType { get; set; }
+
+        /// <summary>
+        /// Hash of the token 1 owner in the swap.
+        /// </summary>
+        [JsonProperty("token1_owner_hash")]
+        public string Token1OwnerHash { get; set; }
+
+        /// <summary>
+        /// Type of <see cref="Token1OwnerHash"/>.
+        /// </summary>
+        [JsonProperty("token1_owner_type")]
+        public HashType? Token1OwnerType { get; set; }
+
+        /// <summary>
+        /// The transaction that contains the swap. Filled when requested.
+        /// </summary>
+        [JsonProperty("transaction")]
+        public DeployData Transaction { get; set; }
     }
 }

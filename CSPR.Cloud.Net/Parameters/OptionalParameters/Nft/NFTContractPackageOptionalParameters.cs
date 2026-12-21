@@ -20,5 +20,28 @@ namespace CSPR.Cloud.Net.Parameters.OptionalParameters.Nft
         [JsonProperty("owner_cspr_name")]
         public bool OwnerCsprName { get; set; } = false;
 
+        /// <summary>
+        /// Include the contract package.
+        /// </summary>
+        [JsonProperty("contract_package")]
+        public bool ContractPackage { get; set; } = false;
+
+        /// <summary>
+        /// Include the account info of the owner.
+        /// </summary>
+        [JsonProperty("owner_account_info")]
+        public bool OwnerAccountInfo { get; set; } = false;
+
+        /// <summary>
+        /// Include the centralized account info of the owner.
+        /// </summary>
+        [JsonProperty("owner_centralized_account_info")]
+        public bool OwnerCentralizedAccountInfo { get; set; } = false;
+
+        /// <summary>
+        /// Include the resolutions of the CSPR.name the token represents.
+        /// </summary>
+        [JsonProperty("cspr_name_resolutions")]
+        public bool CsprNameResolutions { get; set; } = false;
     }
 }

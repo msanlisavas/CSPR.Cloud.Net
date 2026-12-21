@@ -1,0 +1,16 @@
+{
+  "data": {
+    "build_version": "2.2.4-37153d5",
+    "last_progress": "2026-12-21T07:22:10.097Z",
+    "last_added_block": {
+      "state_root_hash": "1589cd8732e3beafd4f87bafd384a78f1fdf8a41e762ecacd92b0ff91eede69b",
+      "height": 9982764,
+      "timestamp": "2026-12-21T07:22:09.215Z",
+      "era_id": 25015,
+      "current_gas_price": 1
+    },
+    "last_switch_block": {
+      "timestamp": "2026-12-21T05:42:23Z"
+    }
+  }
+}

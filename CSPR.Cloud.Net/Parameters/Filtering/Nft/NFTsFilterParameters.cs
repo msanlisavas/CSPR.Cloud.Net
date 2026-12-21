@@ -31,5 +31,11 @@ namespace CSPR.Cloud.Net.Parameters.Filtering.Nft
         /// </summary>
         [JsonProperty("to_block_height")]
         public string ToBlockHeight { get; set; }
+
+        /// <summary>
+        /// Only burned, or only active, tokens. Null returns both.
+        /// </summary>
+        [JsonProperty("is_burned")]
+        public bool? IsBurned { get; set; }
     }
 }

@@ -1,4 +1,7 @@
-﻿using Newtonsoft.Json;
+﻿using CSPR.Cloud.Net.Objects.AccountInfo;
+using CSPR.Cloud.Net.Objects.CentralizedAccountInfo;
+using CSPR.Cloud.Net.Objects.Dapp;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
@@ -113,19 +116,64 @@ namespace CSPR.Cloud.Net.Objects.Contract
         /// CoinGecko market data object when the <c>coingecko_data</c> includer is requested (v2.1.0+).
         /// Shape mirrors CoinGecko's public API — exposed as raw JSON.
         /// </summary>
+        [System.Obsolete("Never populated: the API ignores the includer. Use TokenMarketData for market data.")]
         [JsonProperty("coingecko_data")]
         public JObject CoingeckoData { get; set; }
 
         /// <summary>
         /// FriendlyMarket metadata when the <c>friendlymarket_data</c> includer is requested (v2.1.1+).
         /// </summary>
+        [System.Obsolete("Never populated: the API ignores the includer. Use TokenMarketData for market data.")]
         [JsonProperty("friendlymarket_data")]
         public JObject FriendlymarketData { get; set; }
 
         /// <summary>
         /// CSPR.trade data when the <c>csprtrade_data</c> includer is requested (v2.7.0+).
         /// </summary>
+        [System.Obsolete("Never populated: the API ignores the includer. Use TokenMarketData for market data.")]
         [JsonProperty("csprtrade_data")]
         public JObject CsprtradeData { get; set; }
+
+        /// <summary>
+        /// Identifier of the dApp the package belongs to.
+        /// </summary>
+        [JsonProperty("dapp_id")]
+        public string DappId { get; set; }
+
+        /// <summary>
+        /// Whether CSPR.cloud flags the package as suspicious.
+        /// </summary>
+        [JsonProperty("is_suspicious")]
+        public bool? IsSuspicious { get; set; }
+
+        /// <summary>
+        /// Unique transactions over the requested number of days. Filled on the contract package list when <c>ActivityNum</c> is requested.
+        /// </summary>
+        [JsonProperty("activity_number")]
+        public int? ActivityNumber { get; set; }
+
+        /// <summary>
+        /// The dApp the package belongs to. Filled when requested.
+        /// </summary>
+        [JsonProperty("dapp")]
+        public DappData Dapp { get; set; }
+
+        /// <summary>
+        /// Account info of the owner. Filled when requested.
+        /// </summary>
+        [JsonProperty("account_info")]
+        public AccountInfoData AccountInfo { get; set; }
+
+        /// <summary>
+        /// Centralized account info of the owner. Filled when requested.
+        /// </summary>
+        [JsonProperty("centralized_account_info")]
+        public CentralizedAccountInfoData CentralizedAccountInfo { get; set; }
+
+        /// <summary>
+        /// Primary CSPR.name of the owner. Filled when requested.
+        /// </summary>
+        [JsonProperty("cspr_name")]
+        public string CsprName { get; set; }
     }
 }

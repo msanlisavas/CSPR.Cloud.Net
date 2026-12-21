@@ -17,6 +17,7 @@ namespace CSPR.Cloud.Net.Parameters.Filtering.Deploy
         /// <summary>
         /// Filters by the caller's account hash (v2.0.12+). Useful when only the 32-byte hash is known.
         /// </summary>
+        [System.Obsolete("Ignored by the API, which returns the deploys of every caller. Filter by CallerPublicKey instead.")]
         [JsonProperty("caller_hash")]
         public string CallerHash { get; set; }
 

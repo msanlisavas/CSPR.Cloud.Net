@@ -16,5 +16,11 @@ namespace CSPR.Cloud.Net.Parameters.Filtering.Swap
 
         [JsonProperty("dex_id")]
         public List<string> DexIds { get; set; } = new List<string>();
+
+        /// <summary>
+        /// Hashes of the accounts or contracts that started the swap.
+        /// </summary>
+        [JsonProperty("initiator_hash")]
+        public List<string> InitiatorHashes { get; set; } = new List<string>();
     }
 }

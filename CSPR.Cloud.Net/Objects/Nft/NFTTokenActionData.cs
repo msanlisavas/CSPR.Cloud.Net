@@ -1,4 +1,6 @@
 ﻿using CSPR.Cloud.Net.Enums;
+using CSPR.Cloud.Net.Objects.AccountInfo;
+using CSPR.Cloud.Net.Objects.CentralizedAccountInfo;
 using CSPR.Cloud.Net.Objects.Contract;
 using CSPR.Cloud.Net.Objects.Deploy;
 using Newtonsoft.Json;
@@ -102,6 +104,47 @@ namespace CSPR.Cloud.Net.Objects.Nft
         /// </summary>
         [JsonProperty("to_public_key")]
         public string ToPublicKey { get; set; }
-    }
 
+        /// <summary>
+        /// Account info of the source. Filled when requested.
+        /// </summary>
+        [JsonProperty("from_account_info")]
+        public AccountInfoData FromAccountInfo { get; set; }
+
+        /// <summary>
+        /// Account info of the target. Filled when requested.
+        /// </summary>
+        [JsonProperty("to_account_info")]
+        public AccountInfoData ToAccountInfo { get; set; }
+
+        /// <summary>
+        /// Centralized account info of the source. Filled when requested.
+        /// </summary>
+        [JsonProperty("from_centralized_account_info")]
+        public CentralizedAccountInfoData FromCentralizedAccountInfo { get; set; }
+
+        /// <summary>
+        /// Centralized account info of the target. Filled when requested.
+        /// </summary>
+        [JsonProperty("to_centralized_account_info")]
+        public CentralizedAccountInfoData ToCentralizedAccountInfo { get; set; }
+
+        /// <summary>
+        /// Primary CSPR.name of the source. Filled when requested.
+        /// </summary>
+        [JsonProperty("from_cspr_name")]
+        public string FromCsprName { get; set; }
+
+        /// <summary>
+        /// Primary CSPR.name of the target. Filled when requested.
+        /// </summary>
+        [JsonProperty("to_cspr_name")]
+        public string ToCsprName { get; set; }
+
+        /// <summary>
+        /// CSPR rate when the transaction was created. Filled when requested.
+        /// </summary>
+        [JsonProperty("rate")]
+        public decimal? Rate { get; set; }
+    }
 }

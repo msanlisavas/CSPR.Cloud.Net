@@ -11,10 +11,12 @@ using CSPR.Cloud.Net.Objects.CentralizedAccountInfo;
 using CSPR.Cloud.Net.Objects.Config;
 using CSPR.Cloud.Net.Objects.Contract;
 using CSPR.Cloud.Net.Objects.CsprName;
+using CSPR.Cloud.Net.Objects.Dapp;
 using CSPR.Cloud.Net.Objects.Delegate;
 using CSPR.Cloud.Net.Objects.Deploy;
 using CSPR.Cloud.Net.Objects.Dex;
 using CSPR.Cloud.Net.Objects.Ft;
+using CSPR.Cloud.Net.Objects.Network;
 using CSPR.Cloud.Net.Objects.Nft;
 using CSPR.Cloud.Net.Objects.Rate;
 using CSPR.Cloud.Net.Objects.Supply;
@@ -24,11 +26,16 @@ using CSPR.Cloud.Net.Objects.Validator;
 using CSPR.Cloud.Net.Parameters.Filtering.Ft;
 using CSPR.Cloud.Net.Parameters.OptionalParameters.Account;
 using CSPR.Cloud.Net.Parameters.OptionalParameters.Block;
+using CSPR.Cloud.Net.Parameters.OptionalParameters.Contract;
+using CSPR.Cloud.Net.Parameters.OptionalParameters.CsprName;
+using CSPR.Cloud.Net.Parameters.OptionalParameters.Dapp;
 using CSPR.Cloud.Net.Parameters.Wrapper.Accounts;
 using CSPR.Cloud.Net.Parameters.Wrapper.Bidder;
 using CSPR.Cloud.Net.Parameters.Wrapper.Block;
 using CSPR.Cloud.Net.Parameters.Wrapper.CentralizedAccountInfo;
 using CSPR.Cloud.Net.Parameters.Wrapper.Contract;
+using CSPR.Cloud.Net.Parameters.Wrapper.CsprName;
+using CSPR.Cloud.Net.Parameters.Wrapper.Dapp;
 using CSPR.Cloud.Net.Parameters.Wrapper.Delegate;
 using CSPR.Cloud.Net.Parameters.Wrapper.Deploy;
 using CSPR.Cloud.Net.Parameters.Wrapper.Ft;
@@ -56,16 +63,19 @@ namespace CSPR.Cloud.Net.Clients
         CasperCloudRestClient.Account Account { get; }
         CasperCloudRestClient.Auction Auction { get; }
         CasperCloudRestClient.AwaitingDeployEndpoint AwaitingDeploy { get; }
+        CasperCloudRestClient.AwaitingTransactionEndpoint AwaitingTransaction { get; }
         CasperCloudRestClient.Bidder Bidder { get; }
         CasperCloudRestClient.Block Block { get; }
         CasperCloudRestClient.CentralizedAccount CentralizedAccount { get; }
         CasperCloudRestClient.Contract Contract { get; }
         CasperCloudRestClient.CsprNameEndpoint CsprName { get; }
+        CasperCloudRestClient.DappEndpoint Dapp { get; }
         CasperCloudRestClient.Delegate Delegate { get; }
         CasperCloudRestClient.Deploy Deploy { get; }
         CasperCloudRestClient.DexEndpoint Dex { get; }
         CasperCloudRestClient.FT FT { get; }
         CasperCloudRestClient.NFT NFT { get; }
+        CasperCloudRestClient.NetworkEndpoint Network { get; }
         CasperCloudRestClient.Rate Rate { get; }
         CasperCloudRestClient.Supply Supply { get; }
         CasperCloudRestClient.SwapEndpoint Swap { get; }
@@ -160,12 +170,16 @@ namespace CSPR.Cloud.Net.Clients
         /// value — silently undoing the decimal typing this library exists to guarantee. Only the
         /// tolerant path builds a JToken at all, which is why the defect was invisible on the direct
         /// deserialize path.</para>
+        /// <para>Dates are left as text for the same reason: parsed into the tree, they reach a
+        /// <c>string</c> property reformatted (<c>12/21/2026 07:15:50</c>). <c>DateTime</c>
+        /// properties are still converted from the text.</para>
         /// </summary>
         private static JToken ParseDecimalPreserving(string content)
         {
             using (var reader = new JsonTextReader(new StringReader(content))
             {
-                FloatParseHandling = FloatParseHandling.Decimal
+                FloatParseHandling = FloatParseHandling.Decimal,
+                DateParseHandling = DateParseHandling.None
             })
             {
                 return JToken.ReadFrom(reader);
@@ -199,16 +213,19 @@ namespace CSPR.Cloud.Net.Clients
             public Account Account { get; }
             public Auction Auction { get; }
             public AwaitingDeployEndpoint AwaitingDeploy { get; }
+            public AwaitingTransactionEndpoint AwaitingTransaction { get; }
             public Block Block { get; }
             public Bidder Bidder { get; }
             public CentralizedAccount CentralizedAccount { get; }
             public Contract Contract { get; }
             public CsprNameEndpoint CsprName { get; }
+            public DappEndpoint Dapp { get; }
             public Delegate Delegate { get; }
             public Deploy Deploy { get; }
             public DexEndpoint Dex { get; }
             public FT FT { get; }
             public NFT NFT { get; }
+            public NetworkEndpoint Network { get; }
             public Rate Rate { get; }
             public Supply Supply { get; }
             public SwapEndpoint Swap { get; }
@@ -220,16 +237,19 @@ namespace CSPR.Cloud.Net.Clients
                 Account = new Account(_commonEndpoint);
                 Auction = new Auction(_commonEndpoint);
                 AwaitingDeploy = new AwaitingDeployEndpoint(_commonEndpoint);
+                AwaitingTransaction = new AwaitingTransactionEndpoint(_commonEndpoint);
                 Block = new Block(_commonEndpoint);
                 Bidder = new Bidder(_commonEndpoint);
                 CentralizedAccount = new CentralizedAccount(_commonEndpoint);
                 Contract = new Contract(_commonEndpoint);
                 CsprName = new CsprNameEndpoint(_commonEndpoint);
+                Dapp = new DappEndpoint(_commonEndpoint);
                 Delegate = new Delegate(_commonEndpoint);
                 Deploy = new Deploy(_commonEndpoint);
                 Dex = new DexEndpoint(_commonEndpoint);
                 FT = new FT(_commonEndpoint);
                 NFT = new NFT(_commonEndpoint);
+                Network = new NetworkEndpoint(_commonEndpoint);
                 Rate = new Rate(_commonEndpoint);
                 Supply = new Supply(_commonEndpoint);
                 Swap = new SwapEndpoint(_commonEndpoint);
@@ -244,16 +264,19 @@ namespace CSPR.Cloud.Net.Clients
             public Account Account { get; }
             public Auction Auction { get; }
             public AwaitingDeployEndpoint AwaitingDeploy { get; }
+            public AwaitingTransactionEndpoint AwaitingTransaction { get; }
             public Block Block { get; }
             public Bidder Bidder { get; }
             public CentralizedAccount CentralizedAccount { get; }
             public Contract Contract { get; }
             public CsprNameEndpoint CsprName { get; }
+            public DappEndpoint Dapp { get; }
             public Delegate Delegate { get; }
             public Deploy Deploy { get; }
             public DexEndpoint Dex { get; }
             public FT FT { get; }
             public NFT NFT { get; }
+            public NetworkEndpoint Network { get; }
             public Rate Rate { get; }
             public Supply Supply { get; }
             public SwapEndpoint Swap { get; }
@@ -265,16 +288,19 @@ namespace CSPR.Cloud.Net.Clients
                 Account = new Account(_commonEndpoint);
                 Auction = new Auction(_commonEndpoint);
                 AwaitingDeploy = new AwaitingDeployEndpoint(_commonEndpoint);
+                AwaitingTransaction = new AwaitingTransactionEndpoint(_commonEndpoint);
                 Block = new Block(_commonEndpoint);
                 Bidder = new Bidder(_commonEndpoint);
                 CentralizedAccount = new CentralizedAccount(_commonEndpoint);
                 Contract = new Contract(_commonEndpoint);
                 CsprName = new CsprNameEndpoint(_commonEndpoint);
+                Dapp = new DappEndpoint(_commonEndpoint);
                 Delegate = new Delegate(_commonEndpoint);
                 Deploy = new Deploy(_commonEndpoint);
                 Dex = new DexEndpoint(_commonEndpoint);
                 FT = new FT(_commonEndpoint);
                 NFT = new NFT(_commonEndpoint);
+                Network = new NetworkEndpoint(_commonEndpoint);
                 Rate = new Rate(_commonEndpoint);
                 Supply = new Supply(_commonEndpoint);
                 Swap = new SwapEndpoint(_commonEndpoint);
@@ -720,7 +746,7 @@ namespace CSPR.Cloud.Net.Clients
             public async Task<Response<bool>?> CreateAwaitingDeployAsync(CreateAwaitingDeployRequest request, CancellationToken cancellationToken = default)
             {
                 string endpoint = Endpoints.AwaitingDeploy.CreateAwaitingDeploy(_baseUrl);
-                return await _casperCloudRestClient.PostDataAsync<Response<bool>>(endpoint, request.Deploy, cancellationToken);
+                return await _casperCloudRestClient.PostDataAsync<Response<bool>>(endpoint, Wrap("deploy", request.Deploy), cancellationToken);
             }
             public async Task<Response<bool>?> AddAwaitingDeployApprovalsAsync(string deployHash, AddApprovalRequest request, CancellationToken cancellationToken = default)
             {
@@ -730,7 +756,162 @@ namespace CSPR.Cloud.Net.Clients
             public async Task<AwaitingDeployData?> GetAwaitingDeployAsync(string deployHash, CancellationToken cancellationToken = default)
             {
                 string endpoint = Endpoints.AwaitingDeploy.GetAwaitingDeploy(_baseUrl, deployHash);
-                return await _casperCloudRestClient.GetDataAsync<AwaitingDeployData>(endpoint, cancellationToken);
+                var response = await _casperCloudRestClient.GetDataAsync<Response<AwaitingDeployData>>(endpoint, cancellationToken);
+                return response?.Data;
+            }
+
+            public async Task<PaginatedResponse<DappData>?> GetDappsAsync(DappsRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                string endpoint = Endpoints.Dapp.GetDapps(_baseUrl, parameters);
+                return await _casperCloudRestClient.GetDataAsync<PaginatedResponse<DappData>>(endpoint, cancellationToken);
+            }
+            public async Task<DappData?> GetDappAsync(string dappId, DappOptionalParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                string endpoint = Endpoints.Dapp.GetDapp(_baseUrl, dappId, parameters);
+                var response = await _casperCloudRestClient.GetDataAsync<Response<DappData>>(endpoint, cancellationToken);
+                return response?.Data;
+            }
+            public async Task<PaginatedResponse<DeployData>?> GetDappFeedTransactionsAsync(string dappId, FeedTransactionsRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                string endpoint = Endpoints.Dapp.GetDappFeedTransactions(_baseUrl, dappId, parameters);
+                var response = await _casperCloudRestClient.GetDataAsync<PaginatedResponse<DeployData>>(endpoint, cancellationToken);
+                // The feeds answer "data": null when nothing matches, where every other list answers [].
+                if (response != null && response.Data == null) response.Data = new List<DeployData>();
+                return response;
+            }
+            public async Task<NetworkStateData?> GetNetworkStateAsync(CancellationToken cancellationToken = default)
+            {
+                string endpoint = Endpoints.Network.GetNetworkState(_baseUrl);
+                var response = await _casperCloudRestClient.GetDataAsync<Response<NetworkStateData>>(endpoint, cancellationToken);
+                return response?.Data;
+            }
+            public async Task<PaginatedResponse<AccountData>?> GetAssociatedAccountsAsync(string accountIdentifier, AssociatedAccountsRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                string endpoint = Endpoints.Account.GetAssociatedAccounts(_baseUrl, accountIdentifier, parameters);
+                return await _casperCloudRestClient.GetDataAsync<PaginatedResponse<AccountData>>(endpoint, cancellationToken);
+            }
+            public async Task<PaginatedResponse<EntryPointData>?> GetEntryPointsAsync(EntryPointsRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                string endpoint = Endpoints.Contract.GetEntryPoints(_baseUrl, parameters);
+                return await _casperCloudRestClient.GetDataAsync<PaginatedResponse<EntryPointData>>(endpoint, cancellationToken);
+            }
+            public async Task<PaginatedResponse<EntryPointData>?> GetContractEntryPointsAsync(string contractHash, ContractEntryPointsRequestParameters parameters, CancellationToken cancellationToken = default)
+            {
+                string endpoint = Endpoints.Contract.GetContractEntryPoints(_baseUrl, contractHash, parameters);
+                return await _casperCloudRestClient.GetDataAsync<PaginatedResponse<EntryPointData>>(endpoint, cancellationToken);
+            }
+            public async Task<ContractResponse<ContractPackageData>?> GetContractPackageAsync(string contractPackageHash, ContractPackageOptionalParameters parameters, CancellationToken cancellationToken = default)
+            {
+                string endpoint = Endpoints.Contract.GetContractPackage(_baseUrl, contractPackageHash, parameters);
+                return await _casperCloudRestClient.GetDataAsync<ContractResponse<ContractPackageData>>(endpoint, cancellationToken);
+            }
+            public async Task<PaginatedResponse<CsprNameResolutionData>?> GetAccountCsprNameResolutionsAsync(string accountIdentifier, AccountCsprNameResolutionsRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                string endpoint = Endpoints.CsprName.GetAccountCsprNameResolutions(_baseUrl, accountIdentifier, parameters);
+                return await _casperCloudRestClient.GetDataAsync<PaginatedResponse<CsprNameResolutionData>>(endpoint, cancellationToken);
+            }
+            public async Task<CsprNameResolutionData?> GetCsprNameResolutionAsync(string name, CsprNameResolutionOptionalParameters parameters, CancellationToken cancellationToken = default)
+            {
+                string endpoint = Endpoints.CsprName.GetCsprNameResolution(_baseUrl, name, parameters);
+                var response = await _casperCloudRestClient.GetDataAsync<Response<CsprNameResolutionData>>(endpoint, cancellationToken);
+                return response?.Data;
+            }
+            public async Task<PaginatedResponse<RateData>?> GetDailyCurrencyRatesAsync(string currencyId, RateDailyRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                string endpoint = Endpoints.Rate.GetDailyCurrencyRates(_baseUrl, currencyId, parameters);
+                return await _casperCloudRestClient.GetDataAsync<PaginatedResponse<RateData>>(endpoint, cancellationToken);
+            }
+            public async Task<PaginatedResponse<EraDelegationRewardData>?> GetAccountEraDelegationRewardsAsync(string publicKey, EraDelegationRewardsRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                string endpoint = Endpoints.Delegate.GetAccountEraDelegationRewards(_baseUrl, publicKey, parameters);
+                return await _casperCloudRestClient.GetDataAsync<PaginatedResponse<EraDelegationRewardData>>(endpoint, cancellationToken);
+            }
+            public async Task<PaginatedResponse<EraDelegationRewardData>?> GetPurseEraDelegationRewardsAsync(string purseUref, EraDelegationRewardsRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                string endpoint = Endpoints.Delegate.GetPurseEraDelegationRewards(_baseUrl, purseUref, parameters);
+                return await _casperCloudRestClient.GetDataAsync<PaginatedResponse<EraDelegationRewardData>>(endpoint, cancellationToken);
+            }
+            public async Task<ListResponse<TransactionRuntimeTypeData>?> GetTransactionRuntimeTypesAsync(CancellationToken cancellationToken = default)
+            {
+                string endpoint = Endpoints.Deploy.GetTransactionRuntimeTypes(_baseUrl);
+                return await _casperCloudRestClient.GetDataAsync<ListResponse<TransactionRuntimeTypeData>>(endpoint, cancellationToken);
+            }
+            public async Task<PaginatedResponse<DeployData>?> GetAccountFeedTransactionsAsync(string accountIdentifier, FeedTransactionsRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                string endpoint = Endpoints.Deploy.GetAccountFeedTransactions(_baseUrl, accountIdentifier, parameters);
+                var response = await _casperCloudRestClient.GetDataAsync<PaginatedResponse<DeployData>>(endpoint, cancellationToken);
+                // The feeds answer "data": null when nothing matches, where every other list answers [].
+                if (response != null && response.Data == null) response.Data = new List<DeployData>();
+                return response;
+            }
+            public async Task<PaginatedResponse<FTOwnershipData>?> GetFTOwnershipsAsync(FTOwnershipsRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                string endpoint = Endpoints.FT.GetFTOwnerships(_baseUrl, parameters);
+                return await _casperCloudRestClient.GetDataAsync<PaginatedResponse<FTOwnershipData>>(endpoint, cancellationToken);
+            }
+            public async Task<PaginatedResponse<FTDailyVolumeData>?> GetFTDailyVolumesAsync(string contractPackageHash, FTDailyVolumeRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                string endpoint = Endpoints.FT.GetFTDailyVolumes(_baseUrl, contractPackageHash, parameters);
+                return await _casperCloudRestClient.GetDataAsync<PaginatedResponse<FTDailyVolumeData>>(endpoint, cancellationToken);
+            }
+            public async Task<FTDailyVolumeData?> GetFTDailyVolumeLatestAsync(string contractPackageHash, FTDailyVolumeFilterParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                string endpoint = Endpoints.FT.GetFTDailyVolumeLatest(_baseUrl, contractPackageHash, parameters);
+                var response = await _casperCloudRestClient.GetDataAsync<Response<FTDailyVolumeData>>(endpoint, cancellationToken);
+                return response?.Data;
+            }
+            public async Task<PaginatedResponse<NFTTokenActionData>?> GetNFTActionsByTrackingIdAsync(string trackingId, NFTTrackingIdActionsRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                string endpoint = Endpoints.NFT.GetNFTActionsByTrackingId(_baseUrl, trackingId, parameters);
+                return await _casperCloudRestClient.GetDataAsync<PaginatedResponse<NFTTokenActionData>>(endpoint, cancellationToken);
+            }
+            public async Task<ListResponse<NFTPreviewImagesPreparationStatusData>?> GetNFTPreviewImagesPreparationStatusesAsync(CancellationToken cancellationToken = default)
+            {
+                string endpoint = Endpoints.NFT.GetNFTPreviewImagesPreparationStatuses(_baseUrl);
+                return await _casperCloudRestClient.GetDataAsync<ListResponse<NFTPreviewImagesPreparationStatusData>>(endpoint, cancellationToken);
+            }
+            public async Task<PaginatedResponse<Pair24hVolumeData>?> GetPair24hVolumesAsync(Pair24hVolumesRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                string endpoint = Endpoints.Swap.GetPair24hVolumes(_baseUrl, parameters);
+                return await _casperCloudRestClient.GetDataAsync<PaginatedResponse<Pair24hVolumeData>>(endpoint, cancellationToken);
+            }
+            public async Task<PaginatedResponse<AccountInfoData>?> GetAccountInfosByAccountHashesAsync(IEnumerable<string> accountHashes, int pageNumber = 1, int pageSize = 10, CancellationToken cancellationToken = default)
+            {
+                string endpoint = Endpoints.Account.GetAccountInfosByAccountHashes(_baseUrl, pageNumber, pageSize);
+                var body = new Dictionary<string, IEnumerable<string>> { ["account_hashes"] = accountHashes };
+                return await _casperCloudRestClient.PostDataAsync<PaginatedResponse<AccountInfoData>>(endpoint, body, cancellationToken);
+            }
+            public async Task<PaginatedResponse<FTOwnershipData>?> GetAccountFTOwnershipByContractPackagesAsync(string accountIdentifier, IEnumerable<string> contractPackageHashes, FTAccountOwnershipRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                string endpoint = Endpoints.FT.GetAccountFungibleTokenOwnership(_baseUrl, accountIdentifier, parameters);
+                var body = new Dictionary<string, IEnumerable<string>> { ["contract_package_hashes"] = contractPackageHashes };
+                return await _casperCloudRestClient.PostDataAsync<PaginatedResponse<FTOwnershipData>>(endpoint, body, cancellationToken);
+            }
+            // Awaiting Transaction
+            public async Task<Response<bool>?> CreateAwaitingTransactionAsync(CreateAwaitingTransactionRequest request, CancellationToken cancellationToken = default)
+            {
+                string endpoint = Endpoints.AwaitingTransaction.CreateAwaitingTransaction(_baseUrl);
+                return await _casperCloudRestClient.PostDataAsync<Response<bool>>(endpoint, Wrap("transaction", request.Transaction), cancellationToken);
+            }
+            public async Task<Response<bool>?> AddAwaitingTransactionApprovalsAsync(string transactionHash, AddApprovalRequest request, CancellationToken cancellationToken = default)
+            {
+                string endpoint = Endpoints.AwaitingTransaction.AddAwaitingTransactionApprovals(_baseUrl, transactionHash);
+                return await _casperCloudRestClient.PostDataAsync<Response<bool>>(endpoint, request, cancellationToken);
+            }
+            public async Task<AwaitingDeployData?> GetAwaitingTransactionAsync(string transactionHash, CancellationToken cancellationToken = default)
+            {
+                string endpoint = Endpoints.AwaitingTransaction.GetAwaitingTransaction(_baseUrl, transactionHash);
+                var response = await _casperCloudRestClient.GetDataAsync<Response<AwaitingDeployData>>(endpoint, cancellationToken);
+                return response?.Data;
+            }
+            /// <summary>
+            /// Puts a payload under the property the API expects, unless the caller already did.
+            /// </summary>
+            private static JObject Wrap(string property, JObject payload)
+            {
+                return payload != null && payload.Count == 1 && payload[property] is JObject
+                    ? payload
+                    : new JObject { [property] = payload };
             }
         }
         /// <summary>
@@ -790,6 +971,30 @@ namespace CSPR.Cloud.Net.Clients
                 return _commonEndpoint.GetAccountInfosAsync(parameters, cancellationToken);
             }
 
+            /// <summary>
+            /// Gets the accounts that list the given account among their associated keys, such as the multisig accounts it can sign for.
+            /// <para>For more information, see <see href="https://docs.cspr.cloud/rest-api/account/get-account-associations">CSPR.Cloud API documentation</see>.</para>
+            /// </summary>
+            /// <param name="accountIdentifier">Public key or account hash.</param>
+            /// <param name="parameters">Filters, sorting, paging and additional data, where the endpoint supports them.</param>
+            /// <param name="cancellationToken">A token to cancel the request.</param>
+            public Task<PaginatedResponse<AccountData>?> GetAssociatedAccountsAsync(string accountIdentifier, AssociatedAccountsRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                return _commonEndpoint.GetAssociatedAccountsAsync(accountIdentifier, parameters, cancellationToken);
+            }
+
+            /// <summary>
+            /// Gets account infos for a list of accounts too long for the query string of <see cref="GetAccountInfosAsync"/>.
+            /// <para>For more information, see <see href="https://docs.cspr.cloud/rest-api/account-info/get-account-infos">CSPR.Cloud API documentation</see>.</para>
+            /// </summary>
+            /// <param name="accountHashes">Account hashes.</param>
+            /// <param name="pageNumber">Page, starting at 1.</param>
+            /// <param name="pageSize">Rows per page, up to 250.</param>
+            /// <param name="cancellationToken">A token to cancel the request.</param>
+            public Task<PaginatedResponse<AccountInfoData>?> GetAccountInfosByAccountHashesAsync(IEnumerable<string> accountHashes, int pageNumber = 1, int pageSize = 10, CancellationToken cancellationToken = default)
+            {
+                return _commonEndpoint.GetAccountInfosByAccountHashesAsync(accountHashes, pageNumber, pageSize, cancellationToken);
+            }
         }
         /// <summary>
         /// Represents the Auction endpoints for interacting with the Casper Network auction data.
@@ -1083,6 +1288,41 @@ namespace CSPR.Cloud.Net.Clients
             {
                 return _commonEndpoint.GetAccountContractPackagesAsync(publicKey, parameters, cancellationToken);
             }
+
+            /// <summary>
+            /// Gets entry points by contract package hash or contract hash, one of which is required, and optionally by name.
+            /// <para>For more information, see <see href="https://docs.cspr.cloud/rest-api/contract-entry-point/get-entry-points">CSPR.Cloud API documentation</see>.</para>
+            /// </summary>
+            /// <param name="parameters">Filters, sorting, paging and additional data, where the endpoint supports them.</param>
+            /// <param name="cancellationToken">A token to cancel the request.</param>
+            public Task<PaginatedResponse<EntryPointData>?> GetEntryPointsAsync(EntryPointsRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                return _commonEndpoint.GetEntryPointsAsync(parameters, cancellationToken);
+            }
+
+            /// <summary>
+            /// Gets the entry points of a contract, with paging and sorting.
+            /// <para>For more information, see <see href="https://docs.cspr.cloud/rest-api/contract-entry-point/get-contract-entry-points">CSPR.Cloud API documentation</see>.</para>
+            /// </summary>
+            /// <param name="contractHash">Contract hash.</param>
+            /// <param name="parameters">Filters, sorting, paging and additional data, where the endpoint supports them.</param>
+            /// <param name="cancellationToken">A token to cancel the request.</param>
+            public Task<PaginatedResponse<EntryPointData>?> GetContractEntryPointsAsync(string contractHash, ContractEntryPointsRequestParameters parameters, CancellationToken cancellationToken = default)
+            {
+                return _commonEndpoint.GetContractEntryPointsAsync(contractHash, parameters, cancellationToken);
+            }
+
+            /// <summary>
+            /// Gets a contract package by its hash, with additional data. The API ignores <c>ActivityNum</c> and <c>DeploysNumber</c> here; request them from the contract package list.
+            /// <para>For more information, see <see href="https://docs.cspr.cloud/rest-api/contract-package/get-contract-package">CSPR.Cloud API documentation</see>.</para>
+            /// </summary>
+            /// <param name="contractPackageHash">Contract package hash.</param>
+            /// <param name="parameters">Additional data to include.</param>
+            /// <param name="cancellationToken">A token to cancel the request.</param>
+            public Task<ContractResponse<ContractPackageData>?> GetContractPackageAsync(string contractPackageHash, ContractPackageOptionalParameters parameters, CancellationToken cancellationToken = default)
+            {
+                return _commonEndpoint.GetContractPackageAsync(contractPackageHash, parameters, cancellationToken);
+            }
         }
 
         /// <summary>
@@ -1192,6 +1432,30 @@ namespace CSPR.Cloud.Net.Clients
             {
                 return _commonEndpoint.GetAccountUndelegationsAsync(publicKey, parameters, cancellationToken);
             }
+
+            /// <summary>
+            /// Gets the delegation rewards of an account, one row per era.
+            /// <para>For more information, see <see href="https://docs.cspr.cloud/rest-api/delegator-reward/get-account-era-delegation-rewards">CSPR.Cloud API documentation</see>.</para>
+            /// </summary>
+            /// <param name="publicKey">Account public key.</param>
+            /// <param name="parameters">Filters, sorting, paging and additional data, where the endpoint supports them.</param>
+            /// <param name="cancellationToken">A token to cancel the request.</param>
+            public Task<PaginatedResponse<EraDelegationRewardData>?> GetAccountEraDelegationRewardsAsync(string publicKey, EraDelegationRewardsRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                return _commonEndpoint.GetAccountEraDelegationRewardsAsync(publicKey, parameters, cancellationToken);
+            }
+
+            /// <summary>
+            /// Gets the delegation rewards of a purse, one row per era.
+            /// <para>For more information, see <see href="https://docs.cspr.cloud/rest-api/delegator-reward/get-purse-uref-era-delegation-rewards">CSPR.Cloud API documentation</see>.</para>
+            /// </summary>
+            /// <param name="purseUref">Purse URef.</param>
+            /// <param name="parameters">Filters, sorting, paging and additional data, where the endpoint supports them.</param>
+            /// <param name="cancellationToken">A token to cancel the request.</param>
+            public Task<PaginatedResponse<EraDelegationRewardData>?> GetPurseEraDelegationRewardsAsync(string purseUref, EraDelegationRewardsRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                return _commonEndpoint.GetPurseEraDelegationRewardsAsync(purseUref, parameters, cancellationToken);
+            }
         }
 
         /// <summary>
@@ -1270,6 +1534,28 @@ namespace CSPR.Cloud.Net.Clients
             public Task<Response<List<DeployExecutionTypesData>>?> GetDeployExecutionTypesAsync(CancellationToken cancellationToken = default)
             {
                 return _commonEndpoint.GetDeployExecutionTypesAsync(cancellationToken);
+            }
+
+            /// <summary>
+            /// Gets the runtimes a transaction can target.
+            /// <para>For more information, see <see href="https://docs.cspr.cloud/rest-api/get-transaction-runtime-types">CSPR.Cloud API documentation</see>.</para>
+            /// </summary>
+            /// <param name="cancellationToken">A token to cancel the request.</param>
+            public Task<ListResponse<TransactionRuntimeTypeData>?> GetTransactionRuntimeTypesAsync(CancellationToken cancellationToken = default)
+            {
+                return _commonEndpoint.GetTransactionRuntimeTypesAsync(cancellationToken);
+            }
+
+            /// <summary>
+            /// Gets the transactions that involve an account, newest first.
+            /// <para>Named in the CSPR.cloud changelog, not in the endpoint docs; verified against the live API on 2026-12-21.</para>
+            /// </summary>
+            /// <param name="accountIdentifier">Public key or account hash.</param>
+            /// <param name="parameters">Filters, sorting, paging and additional data, where the endpoint supports them.</param>
+            /// <param name="cancellationToken">A token to cancel the request.</param>
+            public Task<PaginatedResponse<DeployData>?> GetAccountFeedTransactionsAsync(string accountIdentifier, FeedTransactionsRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                return _commonEndpoint.GetAccountFeedTransactionsAsync(accountIdentifier, parameters, cancellationToken);
             }
         }
 
@@ -1396,6 +1682,54 @@ namespace CSPR.Cloud.Net.Clients
             public Task<PaginatedResponse<FTDailyDexRateData>?> GetFTDailyDexRatesAsync(string contractPackageHash, FTDailyDexRateRequestParameters parameters = null, CancellationToken cancellationToken = default)
             {
                 return _commonEndpoint.GetFTDailyDexRatesAsync(contractPackageHash, parameters, cancellationToken);
+            }
+
+            /// <summary>
+            /// Gets fungible token balances across owners and tokens.
+            /// <para>For more information, see <see href="https://docs.cspr.cloud/rest-api/fungible-token-ownership/get-fungible-token-ownerships">CSPR.Cloud API documentation</see>.</para>
+            /// </summary>
+            /// <param name="parameters">Filters, sorting, paging and additional data, where the endpoint supports them.</param>
+            /// <param name="cancellationToken">A token to cancel the request.</param>
+            public Task<PaginatedResponse<FTOwnershipData>?> GetFTOwnershipsAsync(FTOwnershipsRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                return _commonEndpoint.GetFTOwnershipsAsync(parameters, cancellationToken);
+            }
+
+            /// <summary>
+            /// Gets the trading volume of a token per day. A currency is required.
+            /// <para>For more information, see <see href="https://docs.cspr.cloud/rest-api/fungible-token-daily-volume/get-daily-token-volumes">CSPR.Cloud API documentation</see>.</para>
+            /// </summary>
+            /// <param name="contractPackageHash">Contract package hash.</param>
+            /// <param name="parameters">Filters, sorting, paging and additional data, where the endpoint supports them.</param>
+            /// <param name="cancellationToken">A token to cancel the request.</param>
+            public Task<PaginatedResponse<FTDailyVolumeData>?> GetFTDailyVolumesAsync(string contractPackageHash, FTDailyVolumeRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                return _commonEndpoint.GetFTDailyVolumesAsync(contractPackageHash, parameters, cancellationToken);
+            }
+
+            /// <summary>
+            /// Gets the latest daily trading volume of a token. A currency is required.
+            /// <para>For more information, see <see href="https://docs.cspr.cloud/rest-api/fungible-token-daily-volume/get-latest-daily-token-volume">CSPR.Cloud API documentation</see>.</para>
+            /// </summary>
+            /// <param name="contractPackageHash">Contract package hash.</param>
+            /// <param name="parameters">Filters.</param>
+            /// <param name="cancellationToken">A token to cancel the request.</param>
+            public Task<FTDailyVolumeData?> GetFTDailyVolumeLatestAsync(string contractPackageHash, FTDailyVolumeFilterParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                return _commonEndpoint.GetFTDailyVolumeLatestAsync(contractPackageHash, parameters, cancellationToken);
+            }
+
+            /// <summary>
+            /// Gets the balances an account holds in the given tokens.
+            /// <para>Named in the CSPR.cloud changelog, not in the endpoint docs; verified against the live API on 2026-12-21.</para>
+            /// </summary>
+            /// <param name="accountIdentifier">Public key or account hash.</param>
+            /// <param name="contractPackageHashes">Token contract package hashes.</param>
+            /// <param name="parameters">Sorting, paging and additional data.</param>
+            /// <param name="cancellationToken">A token to cancel the request.</param>
+            public Task<PaginatedResponse<FTOwnershipData>?> GetAccountFTOwnershipByContractPackagesAsync(string accountIdentifier, IEnumerable<string> contractPackageHashes, FTAccountOwnershipRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                return _commonEndpoint.GetAccountFTOwnershipByContractPackagesAsync(accountIdentifier, contractPackageHashes, parameters, cancellationToken);
             }
         }
 
@@ -1565,6 +1899,28 @@ namespace CSPR.Cloud.Net.Clients
             {
                 return _commonEndpoint.GetNFTsAsync(parameters, cancellationToken);
             }
+
+            /// <summary>
+            /// Gets the actions of an NFT by its tracking identifier, see <c>NFTTokenData.TrackingId</c>.
+            /// <para>For more information, see <see href="https://docs.cspr.cloud/rest-api/non-fungible-token-action/get-token-actions-by-tracking-id">CSPR.Cloud API documentation</see>.</para>
+            /// </summary>
+            /// <param name="trackingId">NFT tracking identifier.</param>
+            /// <param name="parameters">Filters, sorting, paging and additional data, where the endpoint supports them.</param>
+            /// <param name="cancellationToken">A token to cancel the request.</param>
+            public Task<PaginatedResponse<NFTTokenActionData>?> GetNFTActionsByTrackingIdAsync(string trackingId, NFTTrackingIdActionsRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                return _commonEndpoint.GetNFTActionsByTrackingIdAsync(trackingId, parameters, cancellationToken);
+            }
+
+            /// <summary>
+            /// Gets the preparation statuses of NFT preview images.
+            /// <para>For more information, see <see href="https://docs.cspr.cloud/rest-api/non-fungible-token/get-token-preview-images-preparation-statuses">CSPR.Cloud API documentation</see>.</para>
+            /// </summary>
+            /// <param name="cancellationToken">A token to cancel the request.</param>
+            public Task<ListResponse<NFTPreviewImagesPreparationStatusData>?> GetNFTPreviewImagesPreparationStatusesAsync(CancellationToken cancellationToken = default)
+            {
+                return _commonEndpoint.GetNFTPreviewImagesPreparationStatusesAsync(cancellationToken);
+            }
         }
 
         /// <summary>
@@ -1618,6 +1974,18 @@ namespace CSPR.Cloud.Net.Clients
             public Task<PaginatedResponse<CurrencyData>?> GetCurrenciesAsync(RateCurrenciesRequestParameters parameters = null, CancellationToken cancellationToken = default)
             {
                 return _commonEndpoint.GetCurrenciesAsync(parameters, cancellationToken);
+            }
+
+            /// <summary>
+            /// Gets one CSPR rate per day in a currency.
+            /// <para>For more information, see <see href="https://docs.cspr.cloud/rest-api/cspr-rate/get-daily-currency-rates">CSPR.Cloud API documentation</see>.</para>
+            /// </summary>
+            /// <param name="currencyId">Currency identifier.</param>
+            /// <param name="parameters">Filters, sorting, paging and additional data, where the endpoint supports them.</param>
+            /// <param name="cancellationToken">A token to cancel the request.</param>
+            public Task<PaginatedResponse<RateData>?> GetDailyCurrencyRatesAsync(string currencyId, RateDailyRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                return _commonEndpoint.GetDailyCurrencyRatesAsync(currencyId, parameters, cancellationToken);
             }
         }
 
@@ -1839,6 +2207,30 @@ namespace CSPR.Cloud.Net.Clients
             {
                 return _commonEndpoint.GetCsprNameResolutionAsync(name, cancellationToken);
             }
+
+            /// <summary>
+            /// Gets the CSPR.names that resolve to an account.
+            /// <para>For more information, see <see href="https://docs.cspr.cloud/rest-api/cspr-name-resolution/get-account-cspr-name-resolution">CSPR.Cloud API documentation</see>.</para>
+            /// </summary>
+            /// <param name="accountIdentifier">Public key or account hash.</param>
+            /// <param name="parameters">Filters, sorting, paging and additional data, where the endpoint supports them.</param>
+            /// <param name="cancellationToken">A token to cancel the request.</param>
+            public Task<PaginatedResponse<CsprNameResolutionData>?> GetAccountCsprNameResolutionsAsync(string accountIdentifier, AccountCsprNameResolutionsRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                return _commonEndpoint.GetAccountCsprNameResolutionsAsync(accountIdentifier, parameters, cancellationToken);
+            }
+
+            /// <summary>
+            /// Resolves a CSPR.name, with additional data.
+            /// <para>For more information, see <see href="https://docs.cspr.cloud/rest-api/cspr-name-resolution/get-cspr-name-resolution">CSPR.Cloud API documentation</see>.</para>
+            /// </summary>
+            /// <param name="name">The name, e.g. <c>alice.cspr</c>.</param>
+            /// <param name="parameters">Additional data to include.</param>
+            /// <param name="cancellationToken">A token to cancel the request.</param>
+            public Task<CsprNameResolutionData?> GetCsprNameResolutionAsync(string name, CsprNameResolutionOptionalParameters parameters, CancellationToken cancellationToken = default)
+            {
+                return _commonEndpoint.GetCsprNameResolutionAsync(name, parameters, cancellationToken);
+            }
         }
 
         public class SwapEndpoint
@@ -1853,6 +2245,17 @@ namespace CSPR.Cloud.Net.Clients
             public Task<PaginatedResponse<SwapData>?> GetSwapsAsync(SwapRequestParameters parameters = null, CancellationToken cancellationToken = default)
             {
                 return _commonEndpoint.GetSwapsAsync(parameters, cancellationToken);
+            }
+
+            /// <summary>
+            /// Gets the trading volume of token pairs over the last 24 hours. Pairs and a currency are required.
+            /// <para>For more information, see <see href="https://docs.cspr.cloud/rest-api/pair-24h-volume/get-pair-24h-volumes">CSPR.Cloud API documentation</see>.</para>
+            /// </summary>
+            /// <param name="parameters">Filters, sorting, paging and additional data, where the endpoint supports them.</param>
+            /// <param name="cancellationToken">A token to cancel the request.</param>
+            public Task<PaginatedResponse<Pair24hVolumeData>?> GetPair24hVolumesAsync(Pair24hVolumesRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                return _commonEndpoint.GetPair24hVolumesAsync(parameters, cancellationToken);
             }
         }
 
@@ -1878,6 +2281,124 @@ namespace CSPR.Cloud.Net.Clients
             public Task<AwaitingDeployData?> GetAwaitingDeployAsync(string deployHash, CancellationToken cancellationToken = default)
             {
                 return _commonEndpoint.GetAwaitingDeployAsync(deployHash, cancellationToken);
+            }
+        }
+
+        /// <summary>
+        /// dApp endpoints.
+        /// </summary>
+        public class DappEndpoint
+        {
+            private readonly CommonEndpoint _commonEndpoint;
+
+            public DappEndpoint(CommonEndpoint commonEndpoint)
+            {
+                _commonEndpoint = commonEndpoint;
+            }
+
+            /// <summary>
+            /// Gets a paginated list of dApps.
+            /// <para>For more information, see <see href="https://docs.cspr.cloud/rest-api/dapp/get-dapps">CSPR.Cloud API documentation</see>.</para>
+            /// </summary>
+            /// <param name="parameters">Filters, sorting, paging and additional data, where the endpoint supports them.</param>
+            /// <param name="cancellationToken">A token to cancel the request.</param>
+            public Task<PaginatedResponse<DappData>?> GetDappsAsync(DappsRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                return _commonEndpoint.GetDappsAsync(parameters, cancellationToken);
+            }
+
+            /// <summary>
+            /// Gets a dApp by its identifier.
+            /// <para>For more information, see <see href="https://docs.cspr.cloud/rest-api/dapp/get-dapp">CSPR.Cloud API documentation</see>.</para>
+            /// </summary>
+            /// <param name="dappId">dApp identifier.</param>
+            /// <param name="parameters">Additional data to include.</param>
+            /// <param name="cancellationToken">A token to cancel the request.</param>
+            public Task<DappData?> GetDappAsync(string dappId, DappOptionalParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                return _commonEndpoint.GetDappAsync(dappId, parameters, cancellationToken);
+            }
+
+            /// <summary>
+            /// Gets the transactions that touched the contract packages of a dApp, newest first.
+            /// <para>Named in the CSPR.cloud changelog, not in the endpoint docs; verified against the live API on 2026-12-21.</para>
+            /// </summary>
+            /// <param name="dappId">dApp identifier.</param>
+            /// <param name="parameters">Filters, sorting, paging and additional data, where the endpoint supports them.</param>
+            /// <param name="cancellationToken">A token to cancel the request.</param>
+            public Task<PaginatedResponse<DeployData>?> GetDappFeedTransactionsAsync(string dappId, FeedTransactionsRequestParameters parameters = null, CancellationToken cancellationToken = default)
+            {
+                return _commonEndpoint.GetDappFeedTransactionsAsync(dappId, parameters, cancellationToken);
+            }
+        }
+
+        /// <summary>
+        /// Network state endpoint.
+        /// </summary>
+        public class NetworkEndpoint
+        {
+            private readonly CommonEndpoint _commonEndpoint;
+
+            public NetworkEndpoint(CommonEndpoint commonEndpoint)
+            {
+                _commonEndpoint = commonEndpoint;
+            }
+
+            /// <summary>
+            /// Gets the node build version, the latest block and the latest switch block.
+            /// <para>Named in the CSPR.cloud changelog, not in the endpoint docs; verified against the live API on 2026-12-21.</para>
+            /// </summary>
+            /// <param name="cancellationToken">A token to cancel the request.</param>
+            public Task<NetworkStateData?> GetNetworkStateAsync(CancellationToken cancellationToken = default)
+            {
+                return _commonEndpoint.GetNetworkStateAsync(cancellationToken);
+            }
+        }
+
+        /// <summary>
+        /// Endpoints for Casper 2.0 transactions that await signatures. See <see cref="AwaitingDeployEndpoint"/> for legacy deploys.
+        /// </summary>
+        public class AwaitingTransactionEndpoint
+        {
+            private readonly CommonEndpoint _commonEndpoint;
+
+            public AwaitingTransactionEndpoint(CommonEndpoint commonEndpoint)
+            {
+                _commonEndpoint = commonEndpoint;
+            }
+
+            /// <summary>
+            /// Stores a transaction while its signatures are collected. Not available on the free tier.
+            /// <para>For more information, see <see href="https://docs.cspr.cloud/rest-api/awaiting-deploy/create-awaiting-deploy">CSPR.Cloud API documentation</see>.</para>
+            /// </summary>
+            /// <param name="request">The transaction.</param>
+            /// <param name="cancellationToken">A token to cancel the request.</param>
+            public Task<Response<bool>?> CreateAwaitingTransactionAsync(CreateAwaitingTransactionRequest request, CancellationToken cancellationToken = default)
+            {
+                return _commonEndpoint.CreateAwaitingTransactionAsync(request, cancellationToken);
+            }
+
+            /// <summary>
+            /// Adds a signature to a stored transaction. Not available on the free tier.
+            /// <para>For more information, see <see href="https://docs.cspr.cloud/rest-api/awaiting-deploy/add-awaiting-deploy-signatures">CSPR.Cloud API documentation</see>.</para>
+            /// </summary>
+            /// <param name="transactionHash">Transaction hash.</param>
+            /// <param name="request">The signer and the signature.</param>
+            /// <param name="cancellationToken">A token to cancel the request.</param>
+            public Task<Response<bool>?> AddAwaitingTransactionApprovalsAsync(string transactionHash, AddApprovalRequest request, CancellationToken cancellationToken = default)
+            {
+                return _commonEndpoint.AddAwaitingTransactionApprovalsAsync(transactionHash, request, cancellationToken);
+            }
+
+            /// <summary>
+            /// Gets a stored transaction. Null when there is none.
+            /// <para>For more information, see <see href="https://docs.cspr.cloud/rest-api/awaiting-deploy/get-awaiting-deploy">CSPR.Cloud API documentation</see>.</para>
+            /// </summary>
+            /// <param name="transactionHash">Transaction hash.</param>
+            /// <param name="cancellationToken">A token to cancel the request.</param>
+            public Task<AwaitingDeployData?> GetAwaitingTransactionAsync(string transactionHash, CancellationToken cancellationToken = default)
+            {
+                return _commonEndpoint.GetAwaitingTransactionAsync(transactionHash, cancellationToken);
             }
         }
 

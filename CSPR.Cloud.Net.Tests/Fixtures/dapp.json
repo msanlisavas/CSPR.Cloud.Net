@@ -1,0 +1,12 @@
+{
+  "data": {
+    "created_at": "2026-12-12T14:00:37Z",
+    "description": "Transparent on-chain voting platform for Casper Network validators and delegators.",
+    "icon_url": "https://cspr.vote/images/android-chrome-192x192.png",
+    "id": "00784942693c87476e77cb869d38ce2911ceba05e3f397efb4955330f9f7988e",
+    "name": "CasperVote",
+    "primary_contract_owner_hash": "feb6ea82709390ea1e135dc79d6d79f520c67ef63d5dea4e57cafe02c9c4fc4c",
+    "primary_contract_package_hash": "adafd0fc43e6720233352d64f2b392a55063157a9f39262be3a586c6e77ee295",
+    "website_url": "https://cspr.vote"
+  }
+}

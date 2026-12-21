@@ -1,0 +1,56 @@
+{
+  "data": [
+    {
+      "amount": "10000000000000",
+      "block_height": 3855494,
+      "deploy": {
+        "args": {
+          "amount": {
+            "cl_type": "U512",
+            "parsed": "10000000000000"
+          },
+          "delegation_rate": {
+            "cl_type": "U8",
+            "parsed": 3
+          },
+          "public_key": {
+            "cl_type": "PublicKey",
+            "parsed": "013ddd9cd156e49e46431a853a2aef9407d8b1274dba146936d7adb076e95bb9bd"
+          }
+        },
+        "block_hash": "2670aa22dfa848e7f7567a9690ca7722cd546444f564411a707bb456e93d304a",
+        "block_height": 3855494,
+        "caller_hash": "0019e0df01d32b5ae3d427e5b61f09f849b4a94aa8496f6078310fef71a83bfd",
+        "caller_public_key": "013ddd9cd156e49e46431a853a2aef9407d8b1274dba146936d7adb076e95bb9bd",
+        "consumed_gas": "3500000000000",
+        "contract_hash": "ccb576d6ce6dec84a551e48f0d0b7af89ddba44c7390b690036257a04a3ae9ea",
+        "contract_package_hash": "86f2d45f024d7bb7fb5266b2390d7c253b588a0a16ebd946a60cb4314600af74",
+        "cost": "3500000000000",
+        "deploy_hash": "a47ddf17c1d8b009fa132aa66fafc60855ba5d4173b57996213e5345d7e7d288",
+        "entry_point_id": 12,
+        "error_message": null,
+        "execution_type_id": 2,
+        "gas_price_limit": 1,
+        "is_standard_payment": false,
+        "payment_amount": "3500000000000",
+        "pricing_mode_id": 0,
+        "refund_amount": "0",
+        "runtime_type_id": 0,
+        "status": "processed",
+        "timestamp": "2024-11-08T22:58:08Z",
+        "version_id": 0
+      },
+      "deploy_hash": "a47ddf17c1d8b009fa132aa66fafc60855ba5d4173b57996213e5345d7e7d288",
+      "from_purse": "uref-e016576a4c2c35a654d66fea3fc3f6dc8ba789c2b07f0f1ce5f01786e9c3fffe-007",
+      "id": 0,
+      "initiator_account_hash": "0019e0df01d32b5ae3d427e5b61f09f849b4a94aa8496f6078310fef71a83bfd",
+      "timestamp": "2024-11-08T22:58:08Z",
+      "to_account_hash": "6174cf2e6f8fed1715c9a3bace9c50bfe572eecb763b0ed3f644532616452008",
+      "to_purse": "uref-316a23cd688f4247b023154ef9da57012169fc577f79e60a1a80222d9f077b7b-007",
+      "transfer_index": 0,
+      "transform_key": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "item_count": 7,
+  "page_count": 7
+}

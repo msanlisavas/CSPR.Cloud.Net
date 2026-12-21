@@ -38,5 +38,10 @@ namespace CSPR.Cloud.Net.Parameters.Filtering.Ft
         [JsonProperty("to_block_height")]
         public string ToBlockHeight { get; set; }
 
+        /// <summary>
+        /// Hash of the account or contract on either side of the action. Replaces <see cref="AccountHash"/>, which the API keeps as a deprecated alias.
+        /// </summary>
+        [JsonProperty("owner_hash")]
+        public string OwnerHash { get; set; }
     }
 }

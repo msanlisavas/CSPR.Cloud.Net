@@ -1,0 +1,14 @@
+{
+  "data": [
+    {
+      "balance": "0",
+      "contract_package_hash": "0846e67a3309a78522b41bcbe08ed833f8ba472868a1da8fe5fa5cb131f94bcd",
+      "owner_cspr_name": null,
+      "owner_hash": "1dbac65585475fec53e5b1f9110923c8d232921702097e83105b36751d682186",
+      "owner_public_key": null,
+      "owner_type": 1
+    }
+  ],
+  "item_count": 11,
+  "page_count": 6
+}

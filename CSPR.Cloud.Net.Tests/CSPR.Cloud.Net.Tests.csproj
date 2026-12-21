@@ -26,4 +26,8 @@
     <ProjectReference Include="..\CSPR.Cloud.Net\CSPR.Cloud.Net.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Fixtures\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

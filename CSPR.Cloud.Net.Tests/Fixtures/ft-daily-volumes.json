@@ -1,0 +1,16 @@
+{
+  "data": [
+    {
+      "date": "2026-12-21T00:00:00Z",
+      "currency_id": 1,
+      "dex_ids": [
+        1
+      ],
+      "token_contract_package_hash": "8df5d26790e18cf0404502c62ce5dc9025800ad6975c97466e20506c39c505b6",
+      "volume": "52.491066433752969074279935239925",
+      "token_volume": "36840.911316913000000000"
+    }
+  ],
+  "item_count": 321,
+  "page_count": 161
+}

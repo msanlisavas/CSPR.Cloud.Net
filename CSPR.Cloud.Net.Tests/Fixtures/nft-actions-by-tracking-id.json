@@ -1,0 +1,28 @@
+{
+  "data": [
+    {
+      "block_height": 10194686,
+      "contract_package_hash": "f1127fd171695283b190a6253c5485cd830b5c1c365ea5661aead15e00dc1425",
+      "deploy_hash": "2935a65c008309d6ab7f8b4d0bc73558384bf85e22b8fc96c552e136425553ee",
+      "from_account_info": null,
+      "from_centralized_account_info": null,
+      "from_cspr_name": null,
+      "from_hash": "102803f72be160c63422103853da0e6630ef99dbd667b37323e4112853dd4b1a",
+      "from_public_key": "020329169b6c9e632fbeca5677fcad1bb48b87cd80500202911b933c16fa1d107e2e",
+      "from_type": 0,
+      "nft_action_id": 5,
+      "rate": 0.00144552,
+      "timestamp": "2026-12-18T09:00:01Z",
+      "to_account_info": null,
+      "to_centralized_account_info": null,
+      "to_cspr_name": null,
+      "to_hash": "102803f72be160c63422103853da0e6630ef99dbd667b37323e4112853dd4b1a",
+      "to_public_key": "020329169b6c9e632fbeca5677fcad1bb48b87cd80500202911b933c16fa1d107e2e",
+      "to_type": 0,
+      "token_id": "80482986002712445897683790681460399043254489543801118274582784214497538777485",
+      "token_tracking_id": 457450
+    }
+  ],
+  "item_count": 9,
+  "page_count": 5
+}

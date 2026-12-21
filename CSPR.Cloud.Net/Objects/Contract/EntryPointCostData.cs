@@ -28,5 +28,23 @@ namespace CSPR.Cloud.Net.Objects.Contract
 
         [JsonProperty("max_payment_amount")]
         public decimal? MaxPaymentAmount { get; set; }
+
+        /// <summary>
+        /// Average gas consumed by a call.
+        /// </summary>
+        [JsonProperty("avg_consumed_gas")]
+        public decimal? AvgConsumedGas { get; set; }
+
+        /// <summary>
+        /// Lowest gas consumed by a call.
+        /// </summary>
+        [JsonProperty("min_consumed_gas")]
+        public decimal? MinConsumedGas { get; set; }
+
+        /// <summary>
+        /// Highest gas consumed by a call.
+        /// </summary>
+        [JsonProperty("max_consumed_gas")]
+        public decimal? MaxConsumedGas { get; set; }
     }
 }

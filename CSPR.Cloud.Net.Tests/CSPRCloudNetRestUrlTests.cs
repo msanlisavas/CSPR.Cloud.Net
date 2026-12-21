@@ -10,10 +10,12 @@ using CSPR.Cloud.Net.Objects.Nft;
 using CSPR.Cloud.Net.Objects.Supply;
 using CSPR.Cloud.Net.Objects.Transfer;
 using CSPR.Cloud.Net.Objects.Validator;
+using CSPR.Cloud.Net.Parameters.Filtering.Contract;
 using CSPR.Cloud.Net.Parameters.Filtering.Delegate;
 using CSPR.Cloud.Net.Parameters.Filtering.Deploy;
 using CSPR.Cloud.Net.Parameters.Filtering.Ft;
 using CSPR.Cloud.Net.Parameters.Filtering.Nft;
+using CSPR.Cloud.Net.Parameters.Filtering.Rate;
 using CSPR.Cloud.Net.Parameters.Filtering.Validator;
 using CSPR.Cloud.Net.Parameters.OptionalParameters.Account;
 using CSPR.Cloud.Net.Parameters.OptionalParameters.Bidder;
@@ -28,11 +30,13 @@ using CSPR.Cloud.Net.Parameters.OptionalParameters.Validator;
 using CSPR.Cloud.Net.Parameters.Wrapper.Accounts;
 using CSPR.Cloud.Net.Parameters.Wrapper.Bidder;
 using CSPR.Cloud.Net.Parameters.Wrapper.Block;
+using CSPR.Cloud.Net.Parameters.Wrapper.CentralizedAccountInfo;
 using CSPR.Cloud.Net.Parameters.Wrapper.Contract;
 using CSPR.Cloud.Net.Parameters.Wrapper.Delegate;
 using CSPR.Cloud.Net.Parameters.Wrapper.Deploy;
 using CSPR.Cloud.Net.Parameters.Wrapper.Ft;
 using CSPR.Cloud.Net.Parameters.Wrapper.Nft;
+using CSPR.Cloud.Net.Parameters.Wrapper.Rate;
 using CSPR.Cloud.Net.Parameters.Wrapper.Validator;
 using Newtonsoft.Json;
 using Xunit;
@@ -217,6 +221,7 @@ namespace CSPR.Cloud.Net.Tests
         // Batch B — new filters
         // =================================================================================
 
+#pragma warning disable CS0618 // still sent, though the API ignores it
         [Fact]
         public void GetDeploys_WithCallerHashFilter_AppendsCallerHash()
         {
@@ -230,6 +235,7 @@ namespace CSPR.Cloud.Net.Tests
             var url = Endpoints.Deploy.GetDeploys(TestnetBase, parameters);
             Assert.Contains("caller_hash=9393fb979bbe817d99b3038236b7f0254d2c6d1e52da43415b5dad39d247c918", url);
         }
+#pragma warning restore CS0618
 
         [Fact]
         public void GetFungibleTokenActions_WithActionTypeIdFilter_AppendsFtActionTypeId()
@@ -332,6 +338,7 @@ namespace CSPR.Cloud.Net.Tests
             Assert.Contains("to_era_id=21950", url);
         }
 
+#pragma warning disable CS0618 // still sent, though the API ignores it
         [Fact]
         public void GetValidatorEraRewards_WithEraRangeFilter_AppendsFromAndToEraId()
         {
@@ -347,6 +354,7 @@ namespace CSPR.Cloud.Net.Tests
             Assert.Contains("from_era_id=21900", url);
             Assert.Contains("to_era_id=21950", url);
         }
+#pragma warning restore CS0618
 
         [Fact]
         public void GetAccountFungibleTokenOwnership_WithContractPackageHashFilter_AppendsFilter()
@@ -366,6 +374,7 @@ namespace CSPR.Cloud.Net.Tests
         // Batch C — new includers
         // =================================================================================
 
+#pragma warning disable CS0618 // still sent, though the API ignores it
         [Fact]
         public void GetContractPackage_WithAllNewIncluders_AppendsAll()
         {
@@ -387,6 +396,7 @@ namespace CSPR.Cloud.Net.Tests
             Assert.Contains("csprtrade_data", url);
             Assert.Contains("owner_cspr_name", url);
         }
+#pragma warning restore CS0618
 
         [Fact]
         public void GetAccount_WithCsprNameAndRank_AppendsBoth()
@@ -479,6 +489,7 @@ namespace CSPR.Cloud.Net.Tests
             Assert.Contains("proposer_centralized_account_info", url);
         }
 
+#pragma warning disable CS0618 // still sent, though the API ignores it
         [Fact]
         public void GetValidatorRewards_WithCsprNameIncluder_AppendsCsprName()
         {
@@ -490,6 +501,7 @@ namespace CSPR.Cloud.Net.Tests
             Assert.Contains("cspr_name", url);
             Assert.Contains("account_info", url);
         }
+#pragma warning restore CS0618
 
         [Fact]
         public void GetAccountTransfers_WithCsprNameIncluders_AppendsAll()
@@ -801,6 +813,60 @@ namespace CSPR.Cloud.Net.Tests
             Assert.Equal("f1127fd171695283b190a6253c5485cd830b5c1c365ea5661aead15e00dc1425", data.ContractPackageHash);
             Assert.False(data.IsBurned);
             Assert.Equal((byte)3, data.TokenStandardId);
+        }
+
+        // =================================================================================
+        // v4.4.0 — options the SDK accepted but never delivered to the API
+        // =================================================================================
+
+        [Fact]
+        public void GetCentralizedInfos_AppendsPageAndPageSize()
+        {
+            var parameters = new CentralizedAccountInfoRequestParameters { PageNumber = 3, PageSize = 50 };
+            var url = Endpoints.CentralizedAccountInfo.GetCentralizedInfos(TestnetBase, parameters);
+            Assert.Contains("page=3", url);
+            Assert.Contains("page_size=50", url);
+        }
+
+        [Fact]
+        public void GetContracts_WithBlockHeightRange_AppendsBoth()
+        {
+            var parameters = new ContractsRequestParameters
+            {
+                FilterParameters = new ContractsFilterParameters { FromBlockHeight = 100, ToBlockHeight = 200 }
+            };
+            var url = Endpoints.Contract.GetContracts(TestnetBase, parameters);
+            Assert.Contains("from_block_height=100", url);
+            Assert.Contains("to_block_height=200", url);
+        }
+
+        [Fact]
+        public void GetHistoricalCurrencyRates_DateWithoutAKind_IsSentAsUtc()
+        {
+            // The API silently ignores a timestamp that carries no zone and returns the full history.
+            var parameters = new RateHistoricalRequestParameters
+            {
+                FilterParameters = new RateHistoricalFilterParameters { From = new DateTime(2026, 8, 1) }
+            };
+            var url = Endpoints.Rate.GetHistoricalCurrencyRates(TestnetBase, "1", parameters);
+            Assert.Contains("from=2026-08-01T00:00:00.0000000Z", Uri.UnescapeDataString(url));
+        }
+
+        [Fact]
+        public void GetContractPackageNFTOwnership_OwnerCsprName_UsesTheNameThatEndpointAccepts()
+        {
+            var parameters = new NFTContractPackageOwnershipRequestParameters
+            {
+                OptionalParameters = new NFTContractPackageOwnershipOptionalParameters { OwnerCsprName = true }
+            };
+            var url = Endpoints.NFT.GetContractPackageNFTOwnership(TestnetBase, "abc", parameters);
+            Assert.Contains("includes=cspr_name", url);
+        }
+
+        [Fact]
+        public void GetCurrentCurrencyRate_UsesTheDocumentedLatestPath()
+        {
+            Assert.Equal($"{TestnetBase}/rates/1/latest", Endpoints.Rate.GetCurrentCurrencyRate(TestnetBase, "1"));
         }
     }
 }

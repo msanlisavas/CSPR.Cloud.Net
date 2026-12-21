@@ -14,5 +14,11 @@ namespace CSPR.Cloud.Net.Parameters.Filtering.Account
         /// </summary>
         [JsonProperty("account_hash")]
         public List<string> AccountHashes { get; set; } // Comma-seperated list of account hashes
+
+        /// <summary>
+        /// Free-text search by account info URL, owner name or owner website. The API accepts 3 to 256 characters.
+        /// </summary>
+        [JsonProperty("search")]
+        public string Search { get; set; }
     }
 }

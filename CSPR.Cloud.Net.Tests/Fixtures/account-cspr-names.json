@@ -1,0 +1,56 @@
+{
+  "data": [
+    {
+      "account": {
+        "account_hash": "d9770738fb8fe53856f2fbaf67a8c57edf5cc33c1f74dfa960913716b43236fa",
+        "balance": "63140652204806",
+        "deployment_threshold": 1,
+        "genesis_balance": null,
+        "key_management_threshold": 1,
+        "main_purse_uref": "uref-81377d6a497e321caf1fdb6ebcb23c9bdda28e2d20fe4269885bd3aab6027f39-007",
+        "public_key": "02034a40d863d6d83356957f9d28efcd1a0b5fd025d70c95a9ce3c308a897ec2fa75"
+      },
+      "account_info": null,
+      "centralized_account_info": null,
+      "expires_at": "2031-12-06T18:00:00Z",
+      "is_primary": true,
+      "is_root": true,
+      "name": "joer.cspr",
+      "name_token": {
+        "block_height": 9825822,
+        "contract_package_hash": "50d4d8cfff221e0084c461de81adfec06f04c6601cf4419ea56b9dc823f45488",
+        "is_burned": false,
+        "media": {
+          "content_type": "image/png",
+          "preview_images_uri": {
+            "icon": "https://media.cspr.cloud/50d4d8cfff221e0084c461de81adfec06f04c6601cf4419ea56b9dc823f45488/18308596355114708298183491015823059917575258926075263878939519746018189557862/image_32x32.png",
+            "medium": "https://media.cspr.cloud/50d4d8cfff221e0084c461de81adfec06f04c6601cf4419ea56b9dc823f45488/18308596355114708298183491015823059917575258926075263878939519746018189557862/image_768x768.png"
+          },
+          "uri": "https://cspr.name/token.png"
+        },
+        "offchain_metadata": null,
+        "offchain_metadata_status": 0,
+        "onchain_metadata": {
+          "asset_uri": "https://cspr.name/token.png",
+          "expiration": "1954346400000000",
+          "name": "joer",
+          "resolver": "hash-2c41427f79cc69456a9ad38e8cb379cb0f1084f17c467b17ccb389346fd2c139"
+        },
+        "owner_hash": "d9770738fb8fe53856f2fbaf67a8c57edf5cc33c1f74dfa960913716b43236fa",
+        "owner_type": 0,
+        "preview_images_preparation_status": 4,
+        "timestamp": "2026-12-06T17:41:45Z",
+        "token_id": "18308596355114708298183491015823059917575258926075263878939519746018189557862",
+        "token_standard_id": 3,
+        "tracking_id": 2957086,
+        "updated_at": "2026-12-06T17:42:20Z"
+      },
+      "name_token_id": "18308596355114708298183491015823059917575258926075263878939519746018189557862",
+      "resolved_hash": "d9770738fb8fe53856f2fbaf67a8c57edf5cc33c1f74dfa960913716b43236fa",
+      "resolved_public_key": "02034a40d863d6d83356957f9d28efcd1a0b5fd025d70c95a9ce3c308a897ec2fa75",
+      "updated_at": "2026-12-06T17:43:51Z"
+    }
+  ],
+  "item_count": 1,
+  "page_count": 1
+}

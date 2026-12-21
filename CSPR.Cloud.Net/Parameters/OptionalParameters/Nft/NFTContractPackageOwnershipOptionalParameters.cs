@@ -23,8 +23,19 @@ namespace CSPR.Cloud.Net.Parameters.OptionalParameters.Nft
         /// <summary>
         /// Includes the owner's registered CSPR.name when available (v2.1.0+).
         /// </summary>
-        [JsonProperty("owner_cspr_name")]
+        [JsonProperty("cspr_name")] // this endpoint ignores owner_cspr_name, unlike the account one
         public bool OwnerCsprName { get; set; } = false;
 
+        /// <summary>
+        /// Include the account info of the owner.
+        /// </summary>
+        [JsonProperty("account_info")]
+        public bool AccountInfo { get; set; } = false;
+
+        /// <summary>
+        /// Include the centralized account info of the owner.
+        /// </summary>
+        [JsonProperty("centralized_account_info")]
+        public bool CentralizedAccountInfo { get; set; } = false;
     }
 }

@@ -14,5 +14,11 @@ namespace CSPR.Cloud.Net.Parameters.Filtering.CentralizedAccountInfo
         /// </summary>
         [JsonProperty("account_hash")]
         public List<string> AccountHashes { get; set; } = new List<string>();
+
+        /// <summary>
+        /// Free-text search by name or URL. The API accepts 3 to 256 characters.
+        /// </summary>
+        [JsonProperty("search")]
+        public string Search { get; set; }
     }
 }

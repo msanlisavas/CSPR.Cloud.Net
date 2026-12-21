@@ -1,0 +1,13 @@
+{
+  "data": [
+    {
+      "id": 479998,
+      "contract_hash": "10ceb05e03cf7b7b7671666409d3860b988d594c0afc4ae879869da16a461c7b",
+      "contract_package_hash": "8df5d26790e18cf0404502c62ce5dc9025800ad6975c97466e20506c39c505b6",
+      "name": "allowance",
+      "action_type_id": null
+    }
+  ],
+  "item_count": 55,
+  "page_count": 28
+}

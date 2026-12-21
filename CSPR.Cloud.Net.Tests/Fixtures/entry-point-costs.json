@@ -1,0 +1,15 @@
+{
+  "data": {
+    "deploys_num": 3,
+    "since": "2026-09-30T20:15:47Z",
+    "avg_cost": 3000000000,
+    "min_cost": 3000000000,
+    "max_cost": 3000000000,
+    "avg_consumed_gas": 457372920.3333,
+    "min_consumed_gas": 453608192,
+    "max_consumed_gas": 460488809,
+    "avg_payment_amount": 3000000000,
+    "min_payment_amount": 3000000000,
+    "max_payment_amount": 3000000000
+  }
+}

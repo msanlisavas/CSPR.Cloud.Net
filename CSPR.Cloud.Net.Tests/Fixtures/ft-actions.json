@@ -1,0 +1,28 @@
+{
+  "data": [
+    {
+      "amount": "293028996306",
+      "block_height": 9982821,
+      "contract_package_hash": "a4f6d5e6ce046b7e8e32356b1395b69573ba2481fc86b85f9183f149366b60f1",
+      "deploy_hash": "f4ebba2b9e65b3f356dd7435429785ddd068bebcc491630b86c4a475742127c7",
+      "from_account_info": null,
+      "from_centralized_account_info": null,
+      "from_cspr_name": null,
+      "from_hash": "05f20bf4d3a4de325c3293dde16e6969c1e974db89f3ee6875a8dbb98d45a893",
+      "from_public_key": "0101fc02291aee58bba249cca07545e9eca7e3e02adfeaddc433943871d394893b",
+      "from_type": 0,
+      "ft_action_type_id": 3,
+      "rate": 0.00141886,
+      "timestamp": "2026-12-21T07:29:39Z",
+      "to_account_info": null,
+      "to_centralized_account_info": null,
+      "to_cspr_name": null,
+      "to_hash": "1dbac65585475fec53e5b1f9110923c8d232921702097e83105b36751d682186",
+      "to_public_key": null,
+      "to_type": 1,
+      "transform_idx": 6
+    }
+  ],
+  "item_count": 930185,
+  "page_count": 3721
+}

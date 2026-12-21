@@ -133,6 +133,15 @@ namespace CSPR.Cloud.Net.Helpers
                         };
                         optionalParams.Add(optionalInclusion);
                     }
+                    // Handle includers that take a currency and a DEX, e.g. ft_rate(1,2)
+                    else if (propValue is CurrencyDexIncluder currencyDex)
+                    {
+                        var optionalInclusion = new OptionalInclusion(propertyName)
+                        {
+                            FunctionParameters = { currencyDex.CurrencyId, currencyDex.DexId }
+                        };
+                        optionalParams.Add(optionalInclusion);
+                    }
                 }
             }
 
@@ -167,13 +176,30 @@ namespace CSPR.Cloud.Net.Helpers
                     else if (propValue is DateTime dateTimeValue)
                     {
                         var filteringCriterion = new FilteringCriterion(fieldName);
-                        filteringCriterion.Values.Add(dateTimeValue.ToString("o", CultureInfo.InvariantCulture)); // "o" is the format specifier for ISO 8601
+                        // A timestamp without a zone is silently ignored by the API, which then returns
+                        // the unfiltered set, so an unspecified kind is sent as UTC.
+                        var utc = dateTimeValue.Kind == DateTimeKind.Unspecified
+                            ? DateTime.SpecifyKind(dateTimeValue, DateTimeKind.Utc)
+                            : dateTimeValue.ToUniversalTime();
+                        filteringCriterion.Values.Add(utc.ToString("o", CultureInfo.InvariantCulture)); // "o" is the format specifier for ISO 8601
                         filteringParams.Add(filteringCriterion);
                     }
                     else if (propValue is bool boolValue)
                     {
                         var filteringCriterion = new FilteringCriterion(fieldName);
                         filteringCriterion.Values.Add(boolValue.ToString().ToLower());
+                        filteringParams.Add(filteringCriterion);
+                    }
+                    else if (propValue is Enum)
+                    {
+                        var filteringCriterion = new FilteringCriterion(fieldName);
+                        filteringCriterion.Values.Add(Convert.ToInt32(propValue, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture));
+                        filteringParams.Add(filteringCriterion);
+                    }
+                    else if (propValue is int || propValue is uint || propValue is long || propValue is ulong)
+                    {
+                        var filteringCriterion = new FilteringCriterion(fieldName);
+                        filteringCriterion.Values.Add(Convert.ToString(propValue, CultureInfo.InvariantCulture));
                         filteringParams.Add(filteringCriterion);
                     }
                     // Optionally handle other types as needed

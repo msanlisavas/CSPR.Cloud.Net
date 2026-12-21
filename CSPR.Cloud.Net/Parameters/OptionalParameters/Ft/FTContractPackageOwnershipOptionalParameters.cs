@@ -31,5 +31,11 @@ namespace CSPR.Cloud.Net.Parameters.OptionalParameters.Ft
         /// </summary>
         [JsonProperty("owner_cspr_name")]
         public bool OwnerCsprName { get; set; } = false;
+
+        /// <summary>
+        /// Include the public key of the owner.
+        /// </summary>
+        [JsonProperty("owner_public_key")]
+        public bool OwnerPublicKey { get; set; } = false;
     }
 }

@@ -1,4 +1,5 @@
-﻿using CSPR.Cloud.Net.Objects.AccountInfo;
+﻿using CSPR.Cloud.Net.Enums;
+using CSPR.Cloud.Net.Objects.AccountInfo;
 using CSPR.Cloud.Net.Objects.CentralizedAccountInfo;
 using CSPR.Cloud.Net.Objects.Contract;
 using Newtonsoft.Json;
@@ -52,6 +53,17 @@ namespace CSPR.Cloud.Net.Objects.Ft
         /// </summary>
         [JsonProperty("owner_cspr_name")]
         public string OwnerCsprName { get; set; }
-    }
 
+        /// <summary>
+        /// Whether the owner is an account or a contract.
+        /// </summary>
+        [JsonProperty("owner_type")]
+        public OwnerType? OwnerType { get; set; }
+
+        /// <summary>
+        /// Owner public key. Filled when requested.
+        /// </summary>
+        [JsonProperty("owner_public_key")]
+        public string OwnerPublicKey { get; set; }
+    }
 }

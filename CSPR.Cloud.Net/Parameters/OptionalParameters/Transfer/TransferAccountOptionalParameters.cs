@@ -100,5 +100,10 @@ namespace CSPR.Cloud.Net.Parameters.OptionalParameters.Transfer
         [JsonProperty("to_purse_cspr_name")]
         public bool ToPurseCsprName { get; set; } = false;
 
+        /// <summary>
+        /// Include the deploy that made the transfer.
+        /// </summary>
+        [JsonProperty("deploy")]
+        public bool Deploy { get; set; } = false;
     }
 }

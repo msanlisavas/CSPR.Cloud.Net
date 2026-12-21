@@ -1,12 +1,21 @@
 ﻿using CSPR.Cloud.Net.Helpers;
+using CSPR.Cloud.Net.Objects.Filter;
+using CSPR.Cloud.Net.Objects.Optional;
+using CSPR.Cloud.Net.Objects.Pagination;
+using CSPR.Cloud.Net.Objects.Sorting;
 using CSPR.Cloud.Net.Parameters.Filtering.Ft;
 using CSPR.Cloud.Net.Parameters.OptionalParameters.Account;
 using CSPR.Cloud.Net.Parameters.OptionalParameters.Block;
+using CSPR.Cloud.Net.Parameters.OptionalParameters.Contract;
+using CSPR.Cloud.Net.Parameters.OptionalParameters.CsprName;
+using CSPR.Cloud.Net.Parameters.OptionalParameters.Dapp;
 using CSPR.Cloud.Net.Parameters.Wrapper.Accounts;
 using CSPR.Cloud.Net.Parameters.Wrapper.Bidder;
 using CSPR.Cloud.Net.Parameters.Wrapper.Block;
 using CSPR.Cloud.Net.Parameters.Wrapper.CentralizedAccountInfo;
 using CSPR.Cloud.Net.Parameters.Wrapper.Contract;
+using CSPR.Cloud.Net.Parameters.Wrapper.CsprName;
+using CSPR.Cloud.Net.Parameters.Wrapper.Dapp;
 using CSPR.Cloud.Net.Parameters.Wrapper.Delegate;
 using CSPR.Cloud.Net.Parameters.Wrapper.Deploy;
 using CSPR.Cloud.Net.Parameters.Wrapper.Ft;
@@ -16,6 +25,7 @@ using CSPR.Cloud.Net.Parameters.Wrapper.Swap;
 using CSPR.Cloud.Net.Parameters.Wrapper.Transfer;
 using CSPR.Cloud.Net.Parameters.Wrapper.Validator;
 using System;
+using System.Collections.Generic;
 
 namespace CSPR.Cloud.Net.Clients.Api
 {
@@ -73,7 +83,7 @@ namespace CSPR.Cloud.Net.Clients.Api
             public static string GetNFTTokenActionTypes { get; } = "/nft-token-action-types";
             public static string GetContractPackageNFTOwnership { get; } = "/contract-packages/{0}/nft-token-ownership";
             public static string GetAccountNFTOwnership { get; } = "/accounts/{0}/nft-token-ownership";
-            public static string GetCurrentCurrencyRate { get; } = "/rates/{0}/amount";
+            public static string GetCurrentCurrencyRate { get; } = "/rates/{0}/latest";
             public static string GetHistoricalCurrencyRates { get; } = "/currencies/{0}/rates";
             public static string GetCurrencies { get; } = "/currencies";
             public static string GetSupply { get; } = "/supply";
@@ -124,6 +134,29 @@ namespace CSPR.Cloud.Net.Clients.Api
             public static string AddAwaitingDeployApprovals { get; } = "/awaiting-deploys/{0}/approvals";
             public static string GetAwaitingDeploy { get; } = "/awaiting-deploys/{0}";
 
+            // Added in v4.4.0 (CSPR.cloud API 2.15)
+            public static string GetDapps { get; } = "/dapps";
+            public static string GetDapp { get; } = "/dapps/{0}";
+            public static string GetDappFeedTransactions { get; } = "/dapps/{0}/feed-transactions";
+            public static string GetNetworkState { get; } = "/network-state";
+            public static string GetAssociatedAccounts { get; } = "/accounts/{0}/associated-to-accounts";
+            public static string GetEntryPoints { get; } = "/contract-entry-points";
+            public static string GetAccountCsprNameResolutions { get; } = "/accounts/{0}/cspr-name-resolutions";
+            public static string GetDailyCurrencyRates { get; } = "/currencies/{0}/daily-rates";
+            public static string GetAccountEraDelegationRewards { get; } = "/accounts/{0}/era-delegation-rewards";
+            public static string GetPurseEraDelegationRewards { get; } = "/purse-urefs/{0}/era-delegation-rewards";
+            public static string GetTransactionRuntimeTypes { get; } = "/transaction-runtime-types";
+            public static string GetAccountFeedTransactions { get; } = "/accounts/{0}/feed-transactions";
+            public static string GetFTOwnerships { get; } = "/ft-token-ownerships";
+            public static string GetFTDailyVolumes { get; } = "/ft/{0}/daily-volumes";
+            public static string GetFTDailyVolumeLatest { get; } = "/ft/{0}/daily-volumes/latest";
+            public static string GetNFTActionsByTrackingId { get; } = "/nft-tokens/{0}/nft-token-actions";
+            public static string GetNFTPreviewImagesPreparationStatuses { get; } = "/nft-token-preview-images-preparation-statuses";
+            public static string GetPair24hVolumes { get; } = "/pair-24h-volumes";
+            public static string CreateAwaitingTransaction { get; } = "/awaiting-transactions";
+            public static string AddAwaitingTransactionApprovals { get; } = "/awaiting-transactions/{0}/approvals";
+            public static string GetAwaitingTransaction { get; } = "/awaiting-transactions/{0}";
+
             // Streaming (WebSocket) Base URLs
             public static string StreamingMainnet { get; } = "wss://streaming.cspr.cloud";
             public static string StreamingTestnet { get; } = "wss://streaming.testnet.cspr.cloud";
@@ -148,6 +181,18 @@ namespace CSPR.Cloud.Net.Clients.Api
         {
             var formattedPath = string.Format(urlTemplate, parameters);
             return $"{baseUrl}{formattedPath}";
+        }
+        private static string AppendQuery
+            (
+            string url,
+            List<FilteringCriterion> filteringCriteria = null,
+            List<SortingParameter> sortingParameters = null,
+            List<OptionalInclusion> optionalParameters = null,
+            PaginationParameters paginationParameters = null
+            )
+        {
+            var queryString = CasperHelpers.BuildQueryString(optionalParameters, sortingParameters, filteringCriteria, paginationParameters);
+            return string.IsNullOrEmpty(queryString) ? url : $"{url}?{queryString}";
         }
         public static class Account
         {
@@ -232,6 +277,20 @@ namespace CSPR.Cloud.Net.Clients.Api
                 return url;
             }
 
+            public static string GetAssociatedAccounts(string baseUrl, string accountIdentifier, AssociatedAccountsRequestParameters requestParams = null)
+            {
+                var url = FormatUrlWithParameter(baseUrl, BaseUrls.GetAssociatedAccounts, accountIdentifier);
+                if (requestParams == null) return url;
+                return AppendQuery(url,
+                    sortingParameters: CasperHelpers.CreateSortingParameters(requestParams.SortingParameters),
+                    optionalParameters: CasperHelpers.CreateOptionalParameters(requestParams.OptionalParameters),
+                    paginationParameters: CasperHelpers.CreatePaginationParameters(requestParams.PageNumber, requestParams.PageSize));
+            }
+            public static string GetAccountInfosByAccountHashes(string baseUrl, int pageNumber, int pageSize)
+            {
+                return AppendQuery($"{baseUrl}{BaseUrls.GetAccountInfos}",
+                    paginationParameters: CasperHelpers.CreatePaginationParameters(pageNumber, pageSize));
+            }
         }
         public static class Auction
         {
@@ -368,10 +427,12 @@ namespace CSPR.Cloud.Net.Clients.Api
                 {
                     var filterParameters = CasperHelpers.CreateFilteringParameters(requestParams.FilterParameters);
                     var sortingParameters = CasperHelpers.CreateSortingParameters(requestParams.SortingParameters);
+                    var paginationParameters = CasperHelpers.CreatePaginationParameters(requestParams.PageNumber, requestParams.PageSize);
                     var queryString = CasperHelpers.BuildQueryString
                         (
                         filteringCriteria: filterParameters,
-                        sortingParameters: sortingParameters
+                        sortingParameters: sortingParameters,
+                        paginationParameters: paginationParameters
                         );
                     if (!string.IsNullOrEmpty(queryString))
                     {
@@ -497,8 +558,10 @@ namespace CSPR.Cloud.Net.Clients.Api
                     var sortingParameters = CasperHelpers.CreateSortingParameters(requestParams.SortingParameters);
                     var paginationParameters = CasperHelpers.CreatePaginationParameters(requestParams.PageNumber, requestParams.PageSize);
                     var optionalParameters = CasperHelpers.CreateOptionalParameters(requestParams.OptionalParameters);
+                    var filterParameters = CasperHelpers.CreateFilteringParameters(requestParams.FilterParameters);
                     var queryString = CasperHelpers.BuildQueryString
                         (
+                        filteringCriteria: filterParameters,
                         sortingParameters: sortingParameters,
                         paginationParameters: paginationParameters,
                         optionalParameters: optionalParameters
@@ -511,6 +574,30 @@ namespace CSPR.Cloud.Net.Clients.Api
                 return url;
             }
 
+            public static string GetEntryPoints(string baseUrl, EntryPointsRequestParameters requestParams = null)
+            {
+                var url = $"{baseUrl}{BaseUrls.GetEntryPoints}";
+                if (requestParams == null) return url;
+                return AppendQuery(url,
+                    filteringCriteria: CasperHelpers.CreateFilteringParameters(requestParams.FilterParameters),
+                    sortingParameters: CasperHelpers.CreateSortingParameters(requestParams.SortingParameters),
+                    paginationParameters: CasperHelpers.CreatePaginationParameters(requestParams.PageNumber, requestParams.PageSize));
+            }
+            public static string GetContractEntryPoints(string baseUrl, string contractHash, ContractEntryPointsRequestParameters requestParams)
+            {
+                var url = FormatUrlWithParameter(baseUrl, BaseUrls.GetContractEntryPoints, contractHash);
+                if (requestParams == null) return url;
+                return AppendQuery(url,
+                    sortingParameters: CasperHelpers.CreateSortingParameters(requestParams.SortingParameters),
+                    paginationParameters: CasperHelpers.CreatePaginationParameters(requestParams.PageNumber, requestParams.PageSize));
+            }
+            public static string GetContractPackage(string baseUrl, string contractPackageHash, ContractPackageOptionalParameters requestParams)
+            {
+                var url = $"{baseUrl}{BaseUrls.GetContractPackage}{contractPackageHash}";
+                if (requestParams == null) return url;
+                return AppendQuery(url,
+                    optionalParameters: CasperHelpers.CreateOptionalParameters(requestParams));
+            }
         }
         public static class Delegate
         {
@@ -659,6 +746,27 @@ namespace CSPR.Cloud.Net.Clients.Api
                 var url = FormatUrlWithParameter(baseUrl, BaseUrls.GetTotalPurseDelegationRewards, purseUref);
                 return url;
             }
+
+            public static string GetAccountEraDelegationRewards(string baseUrl, string publicKey, EraDelegationRewardsRequestParameters requestParams = null)
+            {
+                var url = FormatUrlWithParameter(baseUrl, BaseUrls.GetAccountEraDelegationRewards, publicKey);
+                if (requestParams == null) return url;
+                return AppendQuery(url,
+                    filteringCriteria: CasperHelpers.CreateFilteringParameters(requestParams.FilterParameters),
+                    sortingParameters: CasperHelpers.CreateSortingParameters(requestParams.SortingParameters),
+                    optionalParameters: CasperHelpers.CreateOptionalParameters(requestParams.OptionalParameters),
+                    paginationParameters: CasperHelpers.CreatePaginationParameters(requestParams.PageNumber, requestParams.PageSize));
+            }
+            public static string GetPurseEraDelegationRewards(string baseUrl, string purseUref, EraDelegationRewardsRequestParameters requestParams = null)
+            {
+                var url = FormatUrlWithParameter(baseUrl, BaseUrls.GetPurseEraDelegationRewards, purseUref);
+                if (requestParams == null) return url;
+                return AppendQuery(url,
+                    filteringCriteria: CasperHelpers.CreateFilteringParameters(requestParams.FilterParameters),
+                    sortingParameters: CasperHelpers.CreateSortingParameters(requestParams.SortingParameters),
+                    optionalParameters: CasperHelpers.CreateOptionalParameters(requestParams.OptionalParameters),
+                    paginationParameters: CasperHelpers.CreatePaginationParameters(requestParams.PageNumber, requestParams.PageSize));
+            }
         }
         public static class Deploy
         {
@@ -756,6 +864,21 @@ namespace CSPR.Cloud.Net.Clients.Api
                 var url = $"{baseUrl}{BaseUrls.GetDeployExecutionTypes}";
                 return url;
             }
+
+            public static string GetTransactionRuntimeTypes(string baseUrl)
+            {
+                return $"{baseUrl}{BaseUrls.GetTransactionRuntimeTypes}";
+            }
+            public static string GetAccountFeedTransactions(string baseUrl, string accountIdentifier, FeedTransactionsRequestParameters requestParams = null)
+            {
+                var url = FormatUrlWithParameter(baseUrl, BaseUrls.GetAccountFeedTransactions, accountIdentifier);
+                if (requestParams == null) return url;
+                return AppendQuery(url,
+                    filteringCriteria: CasperHelpers.CreateFilteringParameters(requestParams.FilterParameters),
+                    sortingParameters: CasperHelpers.CreateSortingParameters(requestParams.SortingParameters),
+                    optionalParameters: CasperHelpers.CreateOptionalParameters(requestParams.OptionalParameters),
+                    paginationParameters: CasperHelpers.CreatePaginationParameters(requestParams.PageNumber, requestParams.PageSize));
+            }
         }
         public static class FT
         {
@@ -836,8 +959,10 @@ namespace CSPR.Cloud.Net.Clients.Api
                     var paginationParameters = CasperHelpers.CreatePaginationParameters(requestParams.PageNumber, requestParams.PageSize);
                     var optionalParameters = CasperHelpers.CreateOptionalParameters(requestParams.OptionalParameters);
                     var filterParameters = CasperHelpers.CreateFilteringParameters(requestParams.FilterParameters);
+                    var sortingParameters = CasperHelpers.CreateSortingParameters(requestParams.SortingParameters);
                     var queryString = CasperHelpers.BuildQueryString
                         (
+                        sortingParameters: sortingParameters,
                         paginationParameters: paginationParameters,
                         optionalParameters: optionalParameters,
                         filteringCriteria: filterParameters
@@ -1016,6 +1141,33 @@ namespace CSPR.Cloud.Net.Clients.Api
                     }
                 }
                 return url;
+            }
+
+            public static string GetFTOwnerships(string baseUrl, FTOwnershipsRequestParameters requestParams = null)
+            {
+                var url = $"{baseUrl}{BaseUrls.GetFTOwnerships}";
+                if (requestParams == null) return url;
+                return AppendQuery(url,
+                    filteringCriteria: CasperHelpers.CreateFilteringParameters(requestParams.FilterParameters),
+                    sortingParameters: CasperHelpers.CreateSortingParameters(requestParams.SortingParameters),
+                    optionalParameters: CasperHelpers.CreateOptionalParameters(requestParams.OptionalParameters),
+                    paginationParameters: CasperHelpers.CreatePaginationParameters(requestParams.PageNumber, requestParams.PageSize));
+            }
+            public static string GetFTDailyVolumes(string baseUrl, string contractPackageHash, FTDailyVolumeRequestParameters requestParams = null)
+            {
+                var url = FormatUrlWithParameter(baseUrl, BaseUrls.GetFTDailyVolumes, contractPackageHash);
+                if (requestParams == null) return url;
+                return AppendQuery(url,
+                    filteringCriteria: CasperHelpers.CreateFilteringParameters(requestParams.FilterParameters),
+                    sortingParameters: CasperHelpers.CreateSortingParameters(requestParams.SortingParameters),
+                    paginationParameters: CasperHelpers.CreatePaginationParameters(requestParams.PageNumber, requestParams.PageSize));
+            }
+            public static string GetFTDailyVolumeLatest(string baseUrl, string contractPackageHash, FTDailyVolumeFilterParameters requestParams = null)
+            {
+                var url = FormatUrlWithParameter(baseUrl, BaseUrls.GetFTDailyVolumeLatest, contractPackageHash);
+                if (requestParams == null) return url;
+                return AppendQuery(url,
+                    filteringCriteria: CasperHelpers.CreateFilteringParameters(requestParams));
             }
         }
         public static class NFT
@@ -1235,6 +1387,20 @@ namespace CSPR.Cloud.Net.Clients.Api
                 }
                 return url;
             }
+
+            public static string GetNFTActionsByTrackingId(string baseUrl, string trackingId, NFTTrackingIdActionsRequestParameters requestParams = null)
+            {
+                var url = FormatUrlWithParameter(baseUrl, BaseUrls.GetNFTActionsByTrackingId, trackingId);
+                if (requestParams == null) return url;
+                return AppendQuery(url,
+                    sortingParameters: CasperHelpers.CreateSortingParameters(requestParams.SortingParameters),
+                    optionalParameters: CasperHelpers.CreateOptionalParameters(requestParams.OptionalParameters),
+                    paginationParameters: CasperHelpers.CreatePaginationParameters(requestParams.PageNumber, requestParams.PageSize));
+            }
+            public static string GetNFTPreviewImagesPreparationStatuses(string baseUrl)
+            {
+                return $"{baseUrl}{BaseUrls.GetNFTPreviewImagesPreparationStatuses}";
+            }
         }
         public static class Rate
         {
@@ -1283,6 +1449,16 @@ namespace CSPR.Cloud.Net.Clients.Api
                     }
                 }
                 return url;
+            }
+
+            public static string GetDailyCurrencyRates(string baseUrl, string currencyId, RateDailyRequestParameters requestParams = null)
+            {
+                var url = FormatUrlWithParameter(baseUrl, BaseUrls.GetDailyCurrencyRates, currencyId);
+                if (requestParams == null) return url;
+                return AppendQuery(url,
+                    filteringCriteria: CasperHelpers.CreateFilteringParameters(requestParams.FilterParameters),
+                    sortingParameters: CasperHelpers.CreateSortingParameters(requestParams.SortingParameters),
+                    paginationParameters: CasperHelpers.CreatePaginationParameters(requestParams.PageNumber, requestParams.PageSize));
             }
         }
         public static class Supply
@@ -1506,7 +1682,9 @@ namespace CSPR.Cloud.Net.Clients.Api
                     var sortingParameters = CasperHelpers.CreateSortingParameters(requestParams.SortingParameters);
                     var paginationParameters = CasperHelpers.CreatePaginationParameters(requestParams.PageNumber, requestParams.PageSize);
                     var optionalParameters = CasperHelpers.CreateOptionalParameters(requestParams.OptionalParameters);
+#pragma warning disable CS0618
                     var filterParameters = CasperHelpers.CreateFilteringParameters(requestParams.FilterParameters);
+#pragma warning restore CS0618
                     var queryString = CasperHelpers.BuildQueryString
                         (
                         sortingParameters: sortingParameters,
@@ -1538,6 +1716,22 @@ namespace CSPR.Cloud.Net.Clients.Api
                 var url = FormatUrlWithParameter(baseUrl, BaseUrls.GetCsprNameResolution, name);
                 return url;
             }
+
+            public static string GetAccountCsprNameResolutions(string baseUrl, string accountIdentifier, AccountCsprNameResolutionsRequestParameters requestParams = null)
+            {
+                var url = FormatUrlWithParameter(baseUrl, BaseUrls.GetAccountCsprNameResolutions, accountIdentifier);
+                if (requestParams == null) return url;
+                return AppendQuery(url,
+                    optionalParameters: CasperHelpers.CreateOptionalParameters(requestParams.OptionalParameters),
+                    paginationParameters: CasperHelpers.CreatePaginationParameters(requestParams.PageNumber, requestParams.PageSize));
+            }
+            public static string GetCsprNameResolution(string baseUrl, string name, CsprNameResolutionOptionalParameters requestParams)
+            {
+                var url = FormatUrlWithParameter(baseUrl, BaseUrls.GetCsprNameResolution, name);
+                if (requestParams == null) return url;
+                return AppendQuery(url,
+                    optionalParameters: CasperHelpers.CreateOptionalParameters(requestParams));
+            }
         }
         public static class Swap
         {
@@ -1564,6 +1758,16 @@ namespace CSPR.Cloud.Net.Clients.Api
                 }
                 return url;
             }
+
+            public static string GetPair24hVolumes(string baseUrl, Pair24hVolumesRequestParameters requestParams = null)
+            {
+                var url = $"{baseUrl}{BaseUrls.GetPair24hVolumes}";
+                if (requestParams == null) return url;
+                return AppendQuery(url,
+                    filteringCriteria: CasperHelpers.CreateFilteringParameters(requestParams.FilterParameters),
+                    sortingParameters: CasperHelpers.CreateSortingParameters(requestParams.SortingParameters),
+                    paginationParameters: CasperHelpers.CreatePaginationParameters(requestParams.PageNumber, requestParams.PageSize));
+            }
         }
         public static class AwaitingDeploy
         {
@@ -1584,6 +1788,58 @@ namespace CSPR.Cloud.Net.Clients.Api
             }
         }
 
+        public static class Dapp
+        {
+            public static string GetDapps(string baseUrl, DappsRequestParameters requestParams = null)
+            {
+                var url = $"{baseUrl}{BaseUrls.GetDapps}";
+                if (requestParams == null) return url;
+                return AppendQuery(url,
+                    filteringCriteria: CasperHelpers.CreateFilteringParameters(requestParams.FilterParameters),
+                    sortingParameters: CasperHelpers.CreateSortingParameters(requestParams.SortingParameters),
+                    optionalParameters: CasperHelpers.CreateOptionalParameters(requestParams.OptionalParameters),
+                    paginationParameters: CasperHelpers.CreatePaginationParameters(requestParams.PageNumber, requestParams.PageSize));
+            }
+            public static string GetDapp(string baseUrl, string dappId, DappOptionalParameters requestParams = null)
+            {
+                var url = FormatUrlWithParameter(baseUrl, BaseUrls.GetDapp, dappId);
+                if (requestParams == null) return url;
+                return AppendQuery(url,
+                    optionalParameters: CasperHelpers.CreateOptionalParameters(requestParams));
+            }
+            public static string GetDappFeedTransactions(string baseUrl, string dappId, FeedTransactionsRequestParameters requestParams = null)
+            {
+                var url = FormatUrlWithParameter(baseUrl, BaseUrls.GetDappFeedTransactions, dappId);
+                if (requestParams == null) return url;
+                return AppendQuery(url,
+                    filteringCriteria: CasperHelpers.CreateFilteringParameters(requestParams.FilterParameters),
+                    sortingParameters: CasperHelpers.CreateSortingParameters(requestParams.SortingParameters),
+                    optionalParameters: CasperHelpers.CreateOptionalParameters(requestParams.OptionalParameters),
+                    paginationParameters: CasperHelpers.CreatePaginationParameters(requestParams.PageNumber, requestParams.PageSize));
+            }
+        }
+        public static class Network
+        {
+            public static string GetNetworkState(string baseUrl)
+            {
+                return $"{baseUrl}{BaseUrls.GetNetworkState}";
+            }
+        }
+        public static class AwaitingTransaction
+        {
+            public static string CreateAwaitingTransaction(string baseUrl)
+            {
+                return $"{baseUrl}{BaseUrls.CreateAwaitingTransaction}";
+            }
+            public static string AddAwaitingTransactionApprovals(string baseUrl, string transactionHash)
+            {
+                return FormatUrlWithParameter(baseUrl, BaseUrls.AddAwaitingTransactionApprovals, transactionHash);
+            }
+            public static string GetAwaitingTransaction(string baseUrl, string transactionHash)
+            {
+                return FormatUrlWithParameter(baseUrl, BaseUrls.GetAwaitingTransaction, transactionHash);
+            }
+        }
         public static class X402
         {
             public static string GetSupported(string baseUrl)

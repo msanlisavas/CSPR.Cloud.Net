@@ -1,5 +1,6 @@
 ﻿using CSPR.Cloud.Net.Objects.AccountInfo;
 using CSPR.Cloud.Net.Objects.CentralizedAccountInfo;
+using CSPR.Cloud.Net.Objects.Deploy;
 using Newtonsoft.Json;
 using System;
 
@@ -167,6 +168,11 @@ namespace CSPR.Cloud.Net.Objects.Transfer
         /// </summary>
         [JsonProperty("to_purse_cspr_name")]
         public string ToPurseCsprName { get; set; }
-    }
 
+        /// <summary>
+        /// The deploy that made the transfer. Filled when requested.
+        /// </summary>
+        [JsonProperty("deploy")]
+        public DeployData Deploy { get; set; }
+    }
 }

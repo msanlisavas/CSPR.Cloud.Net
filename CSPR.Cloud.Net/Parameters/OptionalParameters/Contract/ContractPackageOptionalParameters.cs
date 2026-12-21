@@ -25,18 +25,21 @@ namespace CSPR.Cloud.Net.Parameters.OptionalParameters.Contract
         /// <summary>
         /// Includes CoinGecko market metadata when available (v2.1.0+).
         /// </summary>
+        [System.Obsolete("Ignored by the API. Use TokenMarketData for market data.")]
         [JsonProperty("coingecko_data")]
         public bool CoingeckoData { get; set; } = false;
 
         /// <summary>
         /// Includes FriendlyMarket metadata when available (v2.1.1+).
         /// </summary>
+        [System.Obsolete("Ignored by the API. Use TokenMarketData for market data.")]
         [JsonProperty("friendlymarket_data")]
         public bool FriendlymarketData { get; set; } = false;
 
         /// <summary>
         /// Includes CSPR.trade data when available (v2.7.0+).
         /// </summary>
+        [System.Obsolete("Ignored by the API. Use TokenMarketData for market data.")]
         [JsonProperty("csprtrade_data")]
         public bool CsprtradeData { get; set; } = false;
 
@@ -45,5 +48,35 @@ namespace CSPR.Cloud.Net.Parameters.OptionalParameters.Contract
         /// </summary>
         [JsonProperty("owner_cspr_name")]
         public bool OwnerCsprName { get; set; } = false;
+
+        /// <summary>
+        /// Include the number of unique transactions over this many past days. Honoured by the contract package list only.
+        /// </summary>
+        [JsonProperty("activity_num")]
+        public int? ActivityNum { get; set; }
+
+        /// <summary>
+        /// Include the account info of the owner.
+        /// </summary>
+        [JsonProperty("account_info")]
+        public bool AccountInfo { get; set; } = false;
+
+        /// <summary>
+        /// Include the centralized account info of the owner.
+        /// </summary>
+        [JsonProperty("centralized_account_info")]
+        public bool CentralizedAccountInfo { get; set; } = false;
+
+        /// <summary>
+        /// Include the primary CSPR.name of the owner.
+        /// </summary>
+        [JsonProperty("cspr_name")]
+        public bool CsprName { get; set; } = false;
+
+        /// <summary>
+        /// Include the dApp the package belongs to.
+        /// </summary>
+        [JsonProperty("dapp")]
+        public bool Dapp { get; set; } = false;
     }
 }

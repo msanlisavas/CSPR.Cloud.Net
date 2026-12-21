@@ -19,18 +19,21 @@ namespace CSPR.Cloud.Net.Parameters.OptionalParameters.Validator
         /// <summary>
         /// Includes validator account info on each reward record.
         /// </summary>
+        [System.Obsolete("Ignored by the API. Read it from the validator endpoints instead.")]
         [JsonProperty("account_info")]
         public bool AccountInfo { get; set; } = false;
 
         /// <summary>
         /// Includes validator centralized account info on each reward record.
         /// </summary>
+        [System.Obsolete("Ignored by the API. Read it from the validator endpoints instead.")]
         [JsonProperty("centralized_account_info")]
         public bool CentralizedAccountInfo { get; set; } = false;
 
         /// <summary>
         /// Includes the validator's registered CSPR.name when available (v2.1.0+).
         /// </summary>
+        [System.Obsolete("Ignored by the API. Read it from the validator endpoints instead.")]
         [JsonProperty("cspr_name")]
         public bool CsprName { get; set; } = false;
 

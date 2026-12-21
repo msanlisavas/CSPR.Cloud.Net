@@ -1,0 +1,15 @@
+{
+  "data": [
+    {
+      "account_hash": "6afcfb2575d55d7780ae1b4fba1912ac27688f2586e14700fda1fc7ba658dcf5",
+      "balance": "210711609190606961",
+      "deployment_threshold": 1,
+      "genesis_balance": null,
+      "key_management_threshold": 1,
+      "main_purse_uref": "uref-dc394d649be2c2db4b53f9e2bcc6822ee878012951cc148c47e94eda4d0eeb58-007",
+      "public_key": "0203d9f49b0d76a3f14482ab11926f0d5f792e933f3df824dc1e0b07104474c4c3b3"
+    }
+  ],
+  "item_count": 1,
+  "page_count": 1
+}
