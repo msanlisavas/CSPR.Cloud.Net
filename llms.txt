@@ -5,7 +5,7 @@ A .NET client library for the CSPR Cloud API - access Casper blockchain data (Ma
 
 **Targets:** .NET Standard 2.0 & 2.1 (compatible with .NET Core, .NET 5+, .NET Framework 4.6.1+)
 
-**Current version: 4.2.1** — `X402CasperAuthorization.ValidAfter`/`ValidBefore` are STRINGS (decimal unix seconds; the facilitator's Go parser rejects JSON numbers). 4.2.0 added `CasperCloudX402Client` (x402 Facilitator API: `GetSupportedAsync`/`VerifyAsync`/`SettleAsync`, Casper "exact" scheme via CEP-3009; protocol JSON is camelCase; the facilitator's `/settle` answers HTTP 200 even on failure — branch on `Success`). See the "x402 Facilitator API" section below. Since 4.1.0: every REST method accepts a trailing optional `CancellationToken` (threaded to `HttpClient.SendAsync`; the streaming client already had tokens). Since this guide's examples were written (v2.9.0): v4.0.x made every rate/amount/fee property `decimal?` (was `float?`/`double?`) and added opt-in `CasperCloudClientConfig.TolerateMalformedRows` with `SkippedItemCount` on paginated/list responses; v3.0.0 made `404` return `null` instead of throwing `NotFoundException` (read endpoints are `Task<T?>` now) and added `RateLimitException` for `429`. The method surface and parameter system below are otherwise current — see the README's Release Notes for details. Long-standing wire notes still apply: balance/stake fields are `string` to avoid uint64 overflow; `SupplyData.Timestamp` is a Unix-seconds `long?`.
+**Current version: 4.4.0** — covers CSPR.cloud API 2.15.0: adds `.Dapp`, `.Network` and `.AwaitingTransaction`, transaction feeds and the endpoints marked v4.4.0 below. `DateTime` filters are sent as UTC. Earlier: 4.2.1 — `X402CasperAuthorization.ValidAfter`/`ValidBefore` are STRINGS (decimal unix seconds; the facilitator's Go parser rejects JSON numbers). 4.2.0 added `CasperCloudX402Client` (x402 Facilitator API: `GetSupportedAsync`/`VerifyAsync`/`SettleAsync`, Casper "exact" scheme via CEP-3009; protocol JSON is camelCase; the facilitator's `/settle` answers HTTP 200 even on failure — branch on `Success`). See the "x402 Facilitator API" section below. Since 4.1.0: every REST method accepts a trailing optional `CancellationToken` (threaded to `HttpClient.SendAsync`; the streaming client already had tokens). Since this guide's examples were written (v2.9.0): v4.0.x made every rate/amount/fee property `decimal?` (was `float?`/`double?`) and added opt-in `CasperCloudClientConfig.TolerateMalformedRows` with `SkippedItemCount` on paginated/list responses; v3.0.0 made `404` return `null` instead of throwing `NotFoundException` (read endpoints are `Task<T?>` now) and added `RateLimitException` for `429`. The method surface and parameter system below are otherwise current — see the README's Release Notes for details. Long-standing wire notes still apply: balance/stake fields are `string` to avoid uint64 overflow; `SupplyData.Timestamp` is a Unix-seconds `long?`.
 
 ## Installation
 ```bash
@@ -34,16 +34,19 @@ Access via `client.Mainnet.{Endpoint}` or `client.Testnet.{Endpoint}`:
 | `.Account` | Account data and info |
 | `.Auction` | Auction metrics |
 | `.AwaitingDeploy` | Awaiting deploys (multisig workflows) |
+| `.AwaitingTransaction` | Awaiting Casper 2.0 transactions (multisig workflows) |
 | `.Bidder` | Bidder/staking data |
 | `.Block` | Block information |
 | `.CentralizedAccount` | Exchange/service account info |
 | `.Contract` | Smart contracts and packages |
 | `.CsprName` | CSPR.name resolution |
+| `.Dapp` | dApps and their transaction feeds |
 | `.Delegate` | Delegations and rewards (account, validator, purse) |
 | `.Deploy` | Deploy transactions |
 | `.Dex` | DEX platforms |
 | `.FT` | Fungible tokens, rates, and actions |
 | `.NFT` | Non-fungible tokens (CEP-47, CEP-78, CEP-95) |
+| `.Network` | Node version and latest blocks |
 | `.Rate` | CSPR currency rates |
 | `.Supply` | Token supply data |
 | `.Swap` | Fungible token trades/swaps |
@@ -89,6 +92,13 @@ var info = await client.Mainnet.Account.GetAccountInfoAsync("account-hash-abc...
 
 // Get multiple account infos
 var infos = await client.Mainnet.Account.GetAccountInfosAsync(new AccountInfosRequestParameters());
+
+// --- v4.4.0 ---
+// Accounts this account has signing rights on
+var associated = await client.Mainnet.Account.GetAssociatedAccountsAsync("01publicKey...");
+
+// Account infos for many account hashes at once (sent as a POST body, so the list can be long)
+var infosByHash = await client.Mainnet.Account.GetAccountInfosByAccountHashesAsync(new[] { "account-hash-1...", "account-hash-2..." });
 ```
 
 ### Block
@@ -217,6 +227,13 @@ var blockDeploys = await client.Mainnet.Deploy.GetBlockDeploysAsync(
 
 // Get deploy execution types
 var types = await client.Mainnet.Deploy.GetDeployExecutionTypesAsync();
+
+// --- v4.4.0 ---
+// Everything an account took part in, not only what it signed
+var feed = await client.Mainnet.Deploy.GetAccountFeedTransactionsAsync("01publicKey...", new FeedTransactionsRequestParameters());
+
+// Transaction runtime types
+var runtimeTypes = await client.Mainnet.Deploy.GetTransactionRuntimeTypesAsync();
 ```
 
 ### Delegate
@@ -258,6 +275,15 @@ var purseRewards = await client.Mainnet.Delegate.GetPurseDelegationRewardsAsync(
 
 // Get total purse delegation rewards
 var purseTotal = await client.Mainnet.Delegate.GetTotalPurseDelegationRewardsAsync("uref-abc...-007");
+
+// --- v4.4.0 ---
+// Delegation rewards added up per era, for an account or a purse
+var eraRewards = await client.Mainnet.Delegate.GetAccountEraDelegationRewardsAsync("01publicKey...",
+    new EraDelegationRewardsRequestParameters
+    {
+        FilterParameters = new EraDelegationRewardsFilterParameters { FromEraId = "25000", ToEraId = "25010" }
+    });
+var purseEraRewards = await client.Mainnet.Delegate.GetPurseEraDelegationRewardsAsync("uref-abc...-007");
 ```
 
 ### Transfer
@@ -309,6 +335,21 @@ var package = await client.Mainnet.Contract.GetContractPackageAsync("contract-pa
 
 // Get account's contract packages
 var packages = await client.Mainnet.Contract.GetAccountContractPackagesAsync("01publicKey...");
+
+// --- v4.4.0 ---
+// Search entry points across contracts
+var transferPoints = await client.Mainnet.Contract.GetEntryPointsAsync(new EntryPointsRequestParameters
+{
+    FilterParameters = new EntryPointsFilterParameters { ContractPackageHash = "contract-package-hash...", Name = "transfer" }
+});
+
+// Page through one contract's entry points (without parameters only the first 10 come back)
+var secondPage = await client.Mainnet.Contract.GetContractEntryPointsAsync("contract-hash...",
+    new ContractEntryPointsRequestParameters { PageNumber = 2, PageSize = 50 });
+
+// Contract package with its dApp and token market data in USD (currency 1)
+var withDapp = await client.Mainnet.Contract.GetContractPackageAsync("contract-package-hash...",
+    new ContractPackageOptionalParameters { Dapp = true, TokenMarketData = 1 });
 ```
 
 ### NFT (Non-Fungible Tokens)
@@ -364,6 +405,10 @@ var standards = await client.Mainnet.NFT.GetNFTStandardsAsync();
 
 // Get NFT action types
 var actionTypes = await client.Mainnet.NFT.GetNFTActionTypesAsync();
+
+// --- v4.4.0 ---
+// Actions of one token by its tracking id
+var tokenActions = await client.Mainnet.NFT.GetNFTActionsByTrackingIdAsync("tracking-id");
 ```
 
 ### FT (Fungible Tokens)
@@ -429,6 +474,22 @@ var dailyDexRate = await client.Mainnet.FT.GetFTDailyDexRateLatestAsync(
 var dailyDexRates = await client.Mainnet.FT.GetFTDailyDexRatesAsync(
     "source-contract-package-hash...",
     new FTDailyDexRateRequestParameters());
+
+// --- v4.4.0 ---
+// Token balances across all owners
+var ownerships = await client.Mainnet.FT.GetFTOwnershipsAsync(new FTOwnershipsRequestParameters
+{
+    FilterParameters = new FTOwnershipsFilterParameters { OwnerType = OwnerType.Contract }
+});
+
+// One account's balances of selected tokens
+var selected = await client.Mainnet.FT.GetAccountFTOwnershipByContractPackagesAsync("account-hash...", new[] { "contract-package-hash..." });
+
+// Daily trading volume (CurrencyId is required)
+var volumes = await client.Mainnet.FT.GetFTDailyVolumesAsync("contract-package-hash...",
+    new FTDailyVolumeRequestParameters { FilterParameters = new FTDailyVolumeFilterParameters { CurrencyId = "1" } });
+var latestVolume = await client.Mainnet.FT.GetFTDailyVolumeLatestAsync("contract-package-hash...",
+    new FTDailyVolumeFilterParameters { CurrencyId = "1" });
 ```
 
 ### Bidder
@@ -460,6 +521,13 @@ var history = await client.Mainnet.Rate.GetHistoricalCurrencyRatesAsync(
 
 // Get supported currencies
 var currencies = await client.Mainnet.Rate.GetCurrenciesAsync();
+
+// --- v4.4.0 ---
+// One CSPR rate per day. Dates without a time zone are read as UTC.
+var daily = await client.Mainnet.Rate.GetDailyCurrencyRatesAsync("1", new RateDailyRequestParameters
+{
+    FilterParameters = new RateDailyFilterParameters { From = new DateTime(2026, 8, 1), To = new DateTime(2026, 8, 5) }
+});
 ```
 
 ### Supply
@@ -513,6 +581,19 @@ var swaps = await client.Mainnet.Swap.GetSwapsAsync(new SwapRequestParameters
         ToTokenContractPackage = true
     }
 });
+
+// --- v4.4.0 ---
+// Swaps with both token rates in USD (currency 1) as traded on DEX 1
+var rated = await client.Mainnet.Swap.GetSwapsAsync(new SwapRequestParameters
+{
+    OptionalParameters = new SwapOptionalParameters { FtRate = new CurrencyDexIncluder(currencyId: 1, dexId: 1) }
+});
+
+// Trading volume of pairs over the last 24 hours
+var pairVolumes = await client.Mainnet.Swap.GetPair24hVolumesAsync(new Pair24hVolumesRequestParameters
+{
+    FilterParameters = new Pair24hVolumesFilterParameters { CurrencyId = "1" }
+});
 ```
 
 ### CsprName
@@ -520,6 +601,11 @@ var swaps = await client.Mainnet.Swap.GetSwapsAsync(new SwapRequestParameters
 // Resolve a CSPR.name to an account hash
 var resolution = await client.Mainnet.CsprName.GetCsprNameResolutionAsync("example.cspr");
 // Returns Response<CsprNameResolutionData> with name_token_id, name, resolved_hash, is_primary, expires_at
+
+// --- v4.4.0 ---
+// Names that resolve to an account, and one name with its resolved public key
+var names = await client.Mainnet.CsprName.GetAccountCsprNameResolutionsAsync("account-hash...");
+var name = await client.Mainnet.CsprName.GetCsprNameResolutionAsync("example.cspr", new CsprNameResolutionOptionalParameters { ResolvedPublicKey = true });
 ```
 
 ### AwaitingDeploy
@@ -543,6 +629,41 @@ var approved = await client.Mainnet.AwaitingDeploy.AddAwaitingDeployApprovalsAsy
 // Get an awaiting deploy by hash
 var deploy = await client.Mainnet.AwaitingDeploy.GetAwaitingDeployAsync("deploy-hash...");
 // Returns Response<AwaitingDeployData> with deploy (JObject)
+```
+
+### AwaitingTransaction (v4.4.0)
+```csharp
+// Create an awaiting transaction (multisig workflow, Casper 2.0). Needs a paid access tier.
+await client.Mainnet.AwaitingTransaction.CreateAwaitingTransactionAsync(new CreateAwaitingTransactionRequest
+{
+    Transaction = JObject.Parse("{ /* raw transaction JSON */ }")
+});
+
+// Add an approval, then read the transaction back
+await client.Mainnet.AwaitingTransaction.AddAwaitingTransactionApprovalsAsync("transaction-hash...",
+    new AddApprovalRequest { Signer = "01publicKey...", Signature = "signature-hex..." });
+var awaiting = await client.Mainnet.AwaitingTransaction.GetAwaitingTransactionAsync("transaction-hash...");
+```
+
+### Dapp (v4.4.0)
+```csharp
+// dApps, busiest first (unique transactions over the last 30 days)
+var dapps = await client.Mainnet.Dapp.GetDappsAsync(new DappsRequestParameters
+{
+    PageSize = 25,
+    OptionalParameters = new DappOptionalParameters { ActivityNum = 30 },
+    SortingParameters = new DappsSortingParameters { OrderByActivityNumber = true, SortType = SortType.Descending }
+});
+
+// One dApp, and its transactions
+var dapp = await client.Mainnet.Dapp.GetDappAsync("dapp-id", new DappOptionalParameters { PrimaryContractPackage = true });
+var dappFeed = await client.Mainnet.Dapp.GetDappFeedTransactionsAsync("dapp-id", new FeedTransactionsRequestParameters { PageSize = 10 });
+```
+
+### Network (v4.4.0)
+```csharp
+// Node version, last added block and last switch block
+var state = await client.Mainnet.Network.GetNetworkStateAsync();
 ```
 
 ---
@@ -862,9 +983,12 @@ bool? IsFeatured
 string CoingeckoId                      // when tracked by CoinGecko
 string OwnerCsprName                    // v2.1.0
 List<JObject> TokenMarketData           // v2.9.0 — shape depends on currency/dex passed to the includer
-JObject CoingeckoData                   // v2.1.0 — raw CoinGecko payload
-JObject FriendlymarketData              // v2.1.1
-JObject CsprtradeData                   // v2.7.0
+// CoingeckoData, FriendlymarketData and CsprtradeData are [Obsolete]: the API never fills them. Use TokenMarketData.
+string DappId                           // v4.4.0
+DappData Dapp                           // v4.4.0 — includer
+bool? IsSuspicious                      // v4.4.0
+int? ActivityNumber                     // v4.4.0 — list only, when ActivityNum is requested
+string CsprName                         // v4.4.0 — includer
 ```
 
 ---

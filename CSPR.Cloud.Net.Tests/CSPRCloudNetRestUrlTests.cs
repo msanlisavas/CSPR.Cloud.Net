@@ -868,5 +868,16 @@ namespace CSPR.Cloud.Net.Tests
         {
             Assert.Equal($"{TestnetBase}/rates/1/latest", Endpoints.Rate.GetCurrentCurrencyRate(TestnetBase, "1"));
         }
+
+        [Fact]
+        public void GetDeployTransfers_WithDeployIncluder_AppendsDeploy()
+        {
+            var parameters = new CSPR.Cloud.Net.Parameters.Wrapper.Transfer.TransferDeployRequestParameters();
+            parameters.OptionalParameters.Deploy = true;
+
+            var url = Endpoints.Transfer.GetDeployTransfers("https://api.cspr.cloud", "abc", parameters);
+
+            Assert.Contains("includes=deploy", url);
+        }
     }
 }

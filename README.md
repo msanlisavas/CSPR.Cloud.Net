@@ -8,6 +8,49 @@
 A .NET client library for the CSPR Cloud API — access Casper blockchain data (Mainnet & Testnet) with type-safe methods, filtering, sorting, pagination, and a WebSocket Streaming API.
 
 ## Release Notes
+### v4.4.0
+Covers the CSPR.cloud REST API through **2.15.0**. No public member was removed or changed.
+
+**New categories**
+- `Dapp`: dApps with search, activity ranking and their transaction feed
+- `Network`: node version, last added block and last switch block
+- `AwaitingTransaction`: Casper 2.0 multisig transactions (create, approve, read)
+
+**New endpoints in existing categories**
+- `Account`: `GetAssociatedAccountsAsync`, `GetAccountInfosByAccountHashesAsync`
+- `Contract`: `GetEntryPointsAsync`; `GetContractEntryPointsAsync` and `GetContractPackageAsync` also accept request parameters
+- `CsprName`: `GetAccountCsprNameResolutionsAsync`
+- `Delegate`: `GetAccountEraDelegationRewardsAsync`, `GetPurseEraDelegationRewardsAsync`
+- `Deploy`: `GetAccountFeedTransactionsAsync`, `GetTransactionRuntimeTypesAsync`
+- `FT`: `GetFTOwnershipsAsync`, `GetAccountFTOwnershipByContractPackagesAsync`, `GetFTDailyVolumesAsync`, `GetFTDailyVolumeLatestAsync`
+- `NFT`: `GetNFTActionsByTrackingIdAsync`, `GetNFTPreviewImagesPreparationStatusesAsync`
+- `Rate`: `GetDailyCurrencyRatesAsync`
+- `Swap`: `GetPair24hVolumesAsync`
+
+Existing endpoints also gained the filters, sorts, includers and properties they were missing.
+
+```csharp
+// Swaps with both token rates in USD (currency 1) as traded on DEX 1
+var swaps = await client.Mainnet.Swap.GetSwapsAsync(new SwapRequestParameters
+{
+    OptionalParameters = new SwapOptionalParameters { FtRate = new CurrencyDexIncluder(currencyId: 1, dexId: 1) }
+});
+```
+
+**Fixes**
+- `GetCentralizedAccountInfosAsync` ignored `PageNumber`/`PageSize`, so only the first 10 rows were reachable.
+- `GetContractEntryPointsAsync` could not be paged past the first 10 rows.
+- `SwapData.Token0FtRate`/`Token1FtRate` never filled. Request them with `SwapOptionalParameters.FtRate`.
+- `ContractsFilterParameters` block heights were never sent.
+- `DateTime` filters are now sent as UTC. A value without a time zone is read as UTC.
+- `CreateAwaitingDeployAsync` sends the documented `{"deploy": …}` body, and `GetAwaitingDeployAsync` reads the documented response.
+- `TolerateMalformedRows` no longer reformats dates held in string properties.
+
+**What to check when upgrading**
+- The API silently ignored dates without a time zone. A date range that used to return every row now filters.
+- Options the API ignores are now `[Obsolete]`, and the warning names what to use instead. Most important: `DeploysFilterParameters.CallerHash` never filtered anything. Use `CallerPublicKey`.
+- Code that implements `INetworkEndpoint` itself, such as a hand-written test double, must add `Dapp`, `Network` and `AwaitingTransaction`.
+
 ### v4.2.1
 Wire-correctness fix, live-verified against `x402-facilitator.cspr.cloud`: `X402CasperAuthorization.ValidAfter`/`ValidBefore` are now **strings** (decimal unix seconds) — the facilitator's Go parser types them as strings and rejects JSON numbers with `invalid_exact_casper_malformed_payload`. Breaking only for 4.2.0 code that read these two properties as `long?` (released hours earlier).
 
