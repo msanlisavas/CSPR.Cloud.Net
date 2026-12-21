@@ -33,7 +33,7 @@ namespace CSPR.Cloud.Net.Objects.AwaitingDeploy
     {
         public override bool CanWrite => false;
 
-        public override AwaitingDeployData ReadJson(JsonReader reader, Type objectType, AwaitingDeployData existingValue, bool hasExistingValue, JsonSerializer serializer)
+        public override AwaitingDeployData? ReadJson(JsonReader reader, Type objectType, AwaitingDeployData? existingValue, bool hasExistingValue, JsonSerializer serializer)
         {
             if (reader.TokenType == JsonToken.Null) return null;
 
@@ -55,6 +55,6 @@ namespace CSPR.Cloud.Net.Objects.AwaitingDeploy
             }
         }
 
-        public override void WriteJson(JsonWriter writer, AwaitingDeployData value, JsonSerializer serializer) => throw new NotSupportedException();
+        public override void WriteJson(JsonWriter writer, AwaitingDeployData? value, JsonSerializer serializer) => throw new NotSupportedException();
     }
 }

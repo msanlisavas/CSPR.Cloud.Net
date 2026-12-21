@@ -1,3 +1,8 @@
+using CSPR.Cloud.Net.Objects.Optional;
+using CSPR.Cloud.Net.Parameters.OptionalParameters.CsprName;
+using CSPR.Cloud.Net.Parameters.OptionalParameters.Dapp;
+using CSPR.Cloud.Net.Parameters.Wrapper.CsprName;
+using CSPR.Cloud.Net.Parameters.Wrapper.Dapp;
 using CSPR.Cloud.Net.Clients;
 using CSPR.Cloud.Net.Enums;
 using CSPR.Cloud.Net.Extensions;
@@ -3994,6 +3999,291 @@ namespace CSPR.Cloud.Net.Tests
             {
                 // Expected - free tier doesn't have access
                 Assert.True(true);
+            }
+        }
+
+        // =================================================================================
+        // v4.4.0 — CSPR.cloud API 2.15. On mainnet, where every one of these has data.
+        // =================================================================================
+
+        private const string _mainnetWcsprPackage = "8df5d26790e18cf0404502c62ce5dc9025800ad6975c97466e20506c39c505b6";
+        private const string _mainnetWcsprPair = "99227bb4082ce12f9198651c7eec88dbdb290030da1dfe17cef487bd7d2fe68b";
+        private const string _mainnetNamePackage = "50d4d8cfff221e0084c461de81adfec06f04c6601cf4419ea56b9dc823f45488";
+        private const string _mainnetNameOwner = "d9770738fb8fe53856f2fbaf67a8c57edf5cc33c1f74dfa960913716b43236fa";
+        private const string _mainnetDelegator = "0203d9f49b0d76a3f14482ab11926f0d5f792e933f3df824dc1e0b07104474c4c3b3";
+        private const string _mainnetTrader = "b8a5a0312d8d94ab53137ff90ce41b6bf3974dac2ce9d86bb950e75339958243";
+        private const string _noSuchHash = "1111111111111111111111111111111111111111111111111111111111111111";
+
+        [Fact]
+        public async Task GetDappsAsync_ByActivity_ThenOneDappAndItsFeed_ReturnsExpectedData()
+        {
+            var parameters = new DappsRequestParameters { PageSize = 5 };
+            parameters.OptionalParameters.ActivityNum = 30;
+            parameters.SortingParameters.OrderByActivityNumber = true;
+            var dapps = await _restClient.Mainnet.Dapp.GetDappsAsync(parameters);
+            Assert.Equal(dapps.Data.OrderByDescending(d => d.ActivityNumber).Select(d => d.Id), dapps.Data.Select(d => d.Id));
+            Assert.True(dapps.Data[0].ActivityNumber > 0);
+
+            var dapp = await _restClient.Mainnet.Dapp.GetDappAsync(dapps.Data[0].Id, new DappOptionalParameters { PrimaryContractPackage = true });
+            Assert.Equal(dapps.Data[0].Name, dapp.Name);
+            Assert.Equal(dapp.PrimaryContractPackageHash, dapp.PrimaryContractPackage.ContractPackageHash);
+
+            var feed = await _restClient.Mainnet.Dapp.GetDappFeedTransactionsAsync(dapp.Id, new FeedTransactionsRequestParameters { PageSize = 2 });
+            Assert.Equal(2, feed.Data.Count);
+        }
+
+        [Fact]
+        public async Task GetDappsAsync_WithSearch_FiltersTheList()
+        {
+            var all = await _restClient.Mainnet.Dapp.GetDappsAsync();
+            var parameters = new DappsRequestParameters();
+            parameters.FilterParameters.Search = "casper & vote";
+            var none = await _restClient.Mainnet.Dapp.GetDappsAsync(parameters);
+            parameters.FilterParameters.Search = "CasperVote";
+            var one = await _restClient.Mainnet.Dapp.GetDappsAsync(parameters);
+            Assert.True(none.ItemCount < all.ItemCount);
+            Assert.InRange(one.ItemCount, 1, all.ItemCount - 1);
+        }
+
+        [Fact]
+        public async Task GetAccountFeedTransactionsAsync_WithFilters_ReturnsExpectedData()
+        {
+            var parameters = new FeedTransactionsRequestParameters { PageSize = 3 };
+            parameters.FilterParameters.FromBlockHeight = 7900000;
+            parameters.FilterParameters.ToBlockHeight = 9900000;
+            var feed = await _restClient.Mainnet.Deploy.GetAccountFeedTransactionsAsync(_mainnetTrader, parameters);
+            Assert.NotEmpty(feed.Data);
+            Assert.All(feed.Data, d => Assert.InRange(d.BlockHeight.Value, 7900000UL, 9900000UL));
+
+            parameters.FilterParameters.ContractPackageHash = _noSuchHash;
+            var empty = await _restClient.Mainnet.Deploy.GetAccountFeedTransactionsAsync(_mainnetTrader, parameters);
+            Assert.Empty(empty.Data);
+        }
+
+        [Fact]
+        public async Task GetNetworkStateAsync_ReturnsExpectedData()
+        {
+            var state = await _restClient.Mainnet.Network.GetNetworkStateAsync();
+            Assert.NotEmpty(state.BuildVersion);
+            Assert.True(state.LastAddedBlock.Height > 9900000);
+            Assert.NotNull(state.LastSwitchBlock.Timestamp);
+        }
+
+        [Fact]
+        public async Task GetTransactionRuntimeTypesAsync_ReturnsExpectedData()
+        {
+            Assert.NotEmpty((await _restClient.Mainnet.Deploy.GetTransactionRuntimeTypesAsync()).Data);
+        }
+
+        [Fact]
+        public async Task GetNFTPreviewImagesPreparationStatusesAsync_ReturnsExpectedData()
+        {
+            Assert.NotEmpty((await _restClient.Mainnet.NFT.GetNFTPreviewImagesPreparationStatusesAsync()).Data);
+        }
+
+        [Fact]
+        public async Task GetAssociatedAccountsAsync_ReturnsExpectedData()
+        {
+            var accounts = await _restClient.Mainnet.Account.GetAssociatedAccountsAsync(_mainnetDelegator);
+            Assert.NotEmpty(accounts.Data);
+            Assert.All(accounts.Data, a => Assert.NotNull(a.DeploymentThreshold));
+        }
+
+        [Fact]
+        public async Task GetAccountInfosByAccountHashesAsync_ReturnsOnlyTheRequestedAccounts()
+        {
+            var hashes = (await _restClient.Mainnet.Account.GetAccountInfosAsync()).Data.Take(3).Select(i => i.AccountHash).ToList();
+            var infos = await _restClient.Mainnet.Account.GetAccountInfosByAccountHashesAsync(hashes);
+            Assert.Equal(hashes.OrderBy(h => h), infos.Data.Select(i => i.AccountHash).OrderBy(h => h));
+        }
+
+        [Fact]
+        public async Task GetCentralizedAccountInfosAsync_SecondPage_DiffersFromTheFirst()
+        {
+            var first = await _restClient.Mainnet.CentralizedAccount.GetCentralizedAccountInfosAsync(new CentralizedAccountInfoRequestParameters { PageSize = 5 });
+            var second = await _restClient.Mainnet.CentralizedAccount.GetCentralizedAccountInfosAsync(new CentralizedAccountInfoRequestParameters { PageSize = 5, PageNumber = 2 });
+            Assert.Equal(5, first.Data.Count);
+            Assert.Empty(first.Data.Select(i => i.AccountHash).Intersect(second.Data.Select(i => i.AccountHash)));
+        }
+
+        [Fact]
+        public async Task GetEntryPointsAsync_ThenPageThroughOneContract_ReturnsExpectedData()
+        {
+            var parameters = new EntryPointsRequestParameters();
+            parameters.FilterParameters.ContractPackageHash = _mainnetWcsprPackage;
+            parameters.FilterParameters.Name = "transfer";
+            var points = await _restClient.Mainnet.Contract.GetEntryPointsAsync(parameters);
+            Assert.NotEmpty(points.Data);
+            Assert.All(points.Data, p => Assert.Equal("transfer", p.Name));
+
+            var hash = points.Data[0].ContractHash;
+            var first = await _restClient.Mainnet.Contract.GetContractEntryPointsAsync(hash, new ContractEntryPointsRequestParameters { PageSize = 3 });
+            var second = await _restClient.Mainnet.Contract.GetContractEntryPointsAsync(hash, new ContractEntryPointsRequestParameters { PageSize = 3, PageNumber = 2 });
+            Assert.Equal(3, first.Data.Count);
+            Assert.Empty(first.Data.Select(p => p.Id).Intersect(second.Data.Select(p => p.Id)));
+        }
+
+        [Fact]
+        public async Task GetContractsAsync_WithBlockHeightRange_ReturnsOnlyThatRange()
+        {
+            var parameters = new ContractsRequestParameters();
+            parameters.FilterParameters.ToBlockHeight = 100000;
+            var contracts = await _restClient.Mainnet.Contract.GetContractsAsync(parameters);
+            Assert.NotEmpty(contracts.Data);
+            Assert.All(contracts.Data, c => Assert.True(c.BlockHeight <= 100000));
+        }
+
+        [Fact]
+        public async Task GetContractPackageAsync_WithDapp_ReturnsExpectedData()
+        {
+            var package = (await _restClient.Mainnet.Contract.GetContractPackageAsync(_mainnetWcsprPackage, new ContractPackageOptionalParameters { Dapp = true })).Data;
+            Assert.Equal(package.DappId, package.Dapp.Id);
+        }
+
+        [Fact]
+        public async Task GetContractPackagesAsync_WithSearchAndDappFilter_ReturnsExpectedData()
+        {
+            var package = (await _restClient.Mainnet.Contract.GetContractPackageAsync(_mainnetWcsprPackage)).Data;
+            var parameters = new ContractPackageRequestParameters { PageSize = 50 };
+            parameters.FilterParameters.Search = "wrapped cspr";
+            parameters.FilterParameters.DappId = package.DappId;
+            var packages = await _restClient.Mainnet.Contract.GetContractPackagesAsync(parameters);
+            Assert.Contains(packages.Data, p => p.ContractPackageHash == _mainnetWcsprPackage);
+            Assert.All(packages.Data, p => Assert.Equal(package.DappId, p.DappId));
+        }
+
+        [Fact]
+        public async Task GetAccountCsprNameResolutionsAsync_ThenTheNameItself_ReturnsExpectedData()
+        {
+            var parameters = new AccountCsprNameResolutionsRequestParameters();
+            parameters.OptionalParameters.NameToken = true;
+            var names = await _restClient.Mainnet.CsprName.GetAccountCsprNameResolutionsAsync(_mainnetNameOwner, parameters);
+            Assert.NotEmpty(names.Data);
+            Assert.Equal(names.Data[0].NameTokenId, names.Data[0].NameToken.TokenId);
+
+            var name = await _restClient.Mainnet.CsprName.GetCsprNameResolutionAsync(names.Data[0].Name, new CsprNameResolutionOptionalParameters { ResolvedPublicKey = true });
+            Assert.Equal(_mainnetNameOwner, name.ResolvedHash);
+            Assert.NotNull(name.ResolvedPublicKey);
+        }
+
+        [Fact]
+        public async Task GetDailyCurrencyRatesAsync_WithZonelessRange_ReturnsOneRatePerDay()
+        {
+            var parameters = new RateDailyRequestParameters();
+            parameters.FilterParameters.From = new DateTime(2026, 8, 1);
+            parameters.FilterParameters.To = new DateTime(2026, 8, 5);
+            var rates = await _restClient.Mainnet.Rate.GetDailyCurrencyRatesAsync("1", parameters);
+            Assert.Equal(5, rates.ItemCount);
+            Assert.All(rates.Data, r => Assert.True(r.Amount > 0));
+        }
+
+        [Fact]
+        public async Task GetAccountEraDelegationRewardsAsync_WithEraRange_ReturnsExpectedData()
+        {
+            var parameters = new EraDelegationRewardsRequestParameters();
+            parameters.FilterParameters.FromEraId = "25000";
+            parameters.FilterParameters.ToEraId = "25002";
+            parameters.OptionalParameters.Rate = 1;
+            var rewards = await _restClient.Mainnet.Delegate.GetAccountEraDelegationRewardsAsync(_mainnetDelegator, parameters);
+            Assert.NotEmpty(rewards.Data);
+            Assert.All(rewards.Data, r => Assert.InRange(r.EraId.Value, 25000u, 25002u));
+            Assert.All(rewards.Data, r => Assert.True(r.Rate > 0));
+        }
+
+        [Fact]
+        public async Task GetPurseEraDelegationRewardsAsync_UnknownPurse_ReturnsNoRows()
+        {
+            var rewards = await _restClient.Mainnet.Delegate.GetPurseEraDelegationRewardsAsync($"uref-{_noSuchHash}-007");
+            Assert.True(rewards?.Data == null || rewards.Data.Count == 0);
+        }
+
+        [Fact]
+        public async Task GetFTDailyVolumesAsync_AndLatest_ReturnExpectedData()
+        {
+            var parameters = new FTDailyVolumeRequestParameters { PageSize = 3 };
+            parameters.FilterParameters.CurrencyId = "1";
+            var volumes = await _restClient.Mainnet.FT.GetFTDailyVolumesAsync(_mainnetWcsprPackage, parameters);
+            Assert.Equal(3, volumes.Data.Count);
+            Assert.All(volumes.Data, v => Assert.True(Dec(v.Volume) >= 0));
+
+            var latest = await _restClient.Mainnet.FT.GetFTDailyVolumeLatestAsync(_mainnetWcsprPackage, new FTDailyVolumeFilterParameters { CurrencyId = "1" });
+            Assert.True(latest.Date >= volumes.Data[0].Date);
+        }
+
+        [Fact]
+        public async Task GetFTDailyVolumesAsync_WithoutCurrency_ThrowsInvalidParam()
+        {
+            await Assert.ThrowsAsync<CSPR.Cloud.Net.Errors.InvalidParamException>(() => _restClient.Mainnet.FT.GetFTDailyVolumesAsync(_mainnetWcsprPackage));
+        }
+
+        [Fact]
+        public async Task GetPair24hVolumesAsync_ReturnsExpectedData()
+        {
+            // A pair with no swap in the last day has no row, so only the shape is certain.
+            var parameters = new Pair24hVolumesRequestParameters();
+            parameters.FilterParameters.ContractPackageHashes.Add(_mainnetWcsprPair);
+            parameters.FilterParameters.CurrencyId = "1";
+            var volumes = await _restClient.Mainnet.Swap.GetPair24hVolumesAsync(parameters);
+            Assert.NotNull(volumes);
+            Assert.All(volumes.Data, v => Assert.Equal(_mainnetWcsprPair, v.ContractPackageHash));
+        }
+
+        [Fact]
+        public async Task GetSwapsAsync_WithFtRateAndTransaction_ReturnsExpectedData()
+        {
+            var parameters = new SwapRequestParameters { PageSize = 2 };
+            parameters.OptionalParameters.FtRate = new CurrencyDexIncluder(1, 1);
+            parameters.OptionalParameters.Transaction = true;
+            var swaps = await _restClient.Mainnet.Swap.GetSwapsAsync(parameters);
+            Assert.Contains(swaps.Data, s => s.Token0FtRate > 0 || s.Token1FtRate > 0);
+            Assert.All(swaps.Data, s => Assert.Equal(s.TransactionHash, s.Transaction.DeployHash));
+        }
+
+        [Fact]
+        public async Task GetFTOwnershipsAsync_AndByContractPackages_ReturnExpectedData()
+        {
+            var parameters = new FTOwnershipsRequestParameters { PageSize = 5 };
+            parameters.FilterParameters.ContractPackageHashes.Add(_mainnetWcsprPackage);
+            parameters.FilterParameters.OwnerType = OwnerType.Contract;
+            parameters.SortingParameters.OrderByBalance = true;
+            var ownerships = await _restClient.Mainnet.FT.GetFTOwnershipsAsync(parameters);
+            Assert.NotEmpty(ownerships.Data);
+            Assert.All(ownerships.Data, o => Assert.Equal(OwnerType.Contract, o.OwnerType));
+            Assert.Equal(ownerships.Data.OrderByDescending(o => Big(o.Balance)).Select(o => o.OwnerHash), ownerships.Data.Select(o => o.OwnerHash));
+
+            var held = await _restClient.Mainnet.FT.GetAccountFTOwnershipByContractPackagesAsync(ownerships.Data[0].OwnerHash, new[] { _mainnetWcsprPackage });
+            Assert.Equal(_mainnetWcsprPackage, Assert.Single(held.Data).ContractPackageHash);
+        }
+
+        [Fact]
+        public async Task GetNFTActionsByTrackingIdAsync_ReturnsTheActionsOfThatToken()
+        {
+            var tokens = await _restClient.Mainnet.NFT.GetContractPackageNFTsAsync(_mainnetNamePackage);
+            var token = tokens.Data[0];
+            var actions = await _restClient.Mainnet.NFT.GetNFTActionsByTrackingIdAsync(token.TrackingId);
+            Assert.NotEmpty(actions.Data);
+            Assert.All(actions.Data, a => Assert.Equal(token.TokenId, a.TokenId));
+        }
+
+        [Fact]
+        public async Task GetContractPackageNFTOwnershipAsync_WithOwnerCsprName_ReturnsNames()
+        {
+            var parameters = new NFTContractPackageOwnershipRequestParameters { PageSize = 100 };
+            parameters.OptionalParameters.OwnerCsprName = true;
+            var owners = await _restClient.Mainnet.NFT.GetContractPackageNFTOwnershipAsync(_mainnetNamePackage, parameters);
+            Assert.Contains(owners.Data, o => o.CsprName != null);
+        }
+
+        [Fact]
+        public async Task GetAwaitingTransactionAsync_UnknownHash_ReturnsNullOrIsDenied()
+        {
+            try
+            {
+                Assert.Null(await _restClient.Testnet.AwaitingTransaction.GetAwaitingTransactionAsync(_noSuchHash));
+            }
+            catch (CSPR.Cloud.Net.Errors.AccessDeniedException)
+            {
+                // Expected on the free tier.
             }
         }
 
