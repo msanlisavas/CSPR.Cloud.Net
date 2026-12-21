@@ -89,6 +89,7 @@ dotnet pack CSPR.Cloud.Net/CSPR.Cloud.Net.csproj -c Release
 ## Testing Approach
 
 Tests use xUnit. Two flavors:
+- Validators and bidders are only served for recent eras: use `CurrentEraAsync()`, never a fixed era id.
 - **Integration tests** (`CSPRCloudNetTests.cs`, and the "live testnet" subset of `CSPRCloudNetSocketTests.cs`) hit the real API. Use a shared test API key, take minutes to run, and are the authoritative check that the SDK models match the live wire.
 - **Unit tests** (`CSPRCloudNetRestUrlTests.cs` and most of `CSPRCloudNetSocketTests.cs`) validate URL construction and JSON deserialization against captured sample payloads. Run in milliseconds — fine to run on every save.
 

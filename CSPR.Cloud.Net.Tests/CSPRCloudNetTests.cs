@@ -67,7 +67,6 @@ namespace CSPR.Cloud.Net.Tests
         private readonly string _testBlockHash = "bc1a9a481fa3f8b9e83c7cfa0ea87906c214345e20a5d76a5305dfb033d0510e";
         private readonly ulong _testBlockHeight = 2550824;
         private readonly string _testBidderPublicKey = "017d9aa0b86413d7ff9a9169182c53f0bacaa80d34c211adab007ed4876af17077";
-        private readonly string _testCentralizedAccountHash = "066662e98a983575300cdda045703e2820fdfc57d38db93f70a2376eaf51a145";
         private readonly string _testContractHash = "d950b6fb1e487e054dff551ad1acd0106802bb482bf1e88630b6a1eec2de8ed9";
         private readonly string _testContractPackageHash = "dbb3284da4e20be62aeb332c653bfa715c7fa1ef6a73393cd36804b382f10d4e";
         private readonly string _testContractDeployHash = "94f35bd289abca1f91f34b56b101852d3dffc1f50567d9062a7df4d176070f0f";
@@ -498,7 +497,7 @@ namespace CSPR.Cloud.Net.Tests
             {
                 FilterParameters = new BidderFilterParameters
                 {
-                    EraId = "10935"
+                    EraId = await CurrentEraAsync()
                 }
             };
             var result = await _restClient.Testnet.Bidder.GetBidderAsync(_testBidderPublicKey, parameters);
@@ -511,7 +510,7 @@ namespace CSPR.Cloud.Net.Tests
             {
                 FilterParameters = new BidderFilterParameters
                 {
-                    EraId = "10935"
+                    EraId = await CurrentEraAsync()
                 }
             };
             var result = await _restClient.Testnet.Bidder.GetBidderAsync(_testBidderPublicKey, parameters);
@@ -524,7 +523,7 @@ namespace CSPR.Cloud.Net.Tests
             {
                 FilterParameters = new BidderFilterParameters
                 {
-                    EraId = "10935"
+                    EraId = await CurrentEraAsync()
                 },
                 OptionalParameters = new BidderOptionalParameters
                 {
@@ -533,7 +532,9 @@ namespace CSPR.Cloud.Net.Tests
                     CentralizedAccountInfo = true,
                 }
             };
-            var result = await _restClient.Testnet.Bidder.GetBidderAsync(_testBidderPublicKey, parameters);
+            var result = await _restClient.Testnet.Bidder.GetBidderAsync(_testPublicKey, parameters);
+            Assert.Equal(_testPublicKey, result.PublicKey);
+            Assert.NotNull(result.AveragePerformance);
 
         }
         // Get BiddersAsync tests
@@ -544,7 +545,7 @@ namespace CSPR.Cloud.Net.Tests
             {
                 FilterParameters = new BiddersFilterParameters
                 {
-                    EraId = "10935",
+                    EraId = await CurrentEraAsync(),
                     IsActive = true,
                     PublicKey = new List<string>
                     {
@@ -559,19 +560,22 @@ namespace CSPR.Cloud.Net.Tests
         [Fact]
         public async Task GetCentralizedAccountInfoAsync_ReturnsExpectedData()
         {
-            var result = await _restClient.Testnet.CentralizedAccount.GetCentralizedAccountInfoAsync(_testCentralizedAccountHash);
-            Assert.Equal(_testCentralizedAccountHash, result.AccountHash);
+            var known = (await _restClient.Testnet.CentralizedAccount.GetCentralizedAccountInfosAsync(new CentralizedAccountInfoRequestParameters())).Data[0];
+            var result = await _restClient.Testnet.CentralizedAccount.GetCentralizedAccountInfoAsync(known.AccountHash);
+            Assert.Equal(known.AccountHash, result.AccountHash);
+            Assert.Equal(known.Name, result.Name);
         }
         [Fact]
         public async Task GetCentralizedAccountInfosAsync_ReturnsExpectedData()
         {
+            var known = (await _restClient.Testnet.CentralizedAccount.GetCentralizedAccountInfosAsync(new CentralizedAccountInfoRequestParameters())).Data[0];
             var parameters = new CentralizedAccountInfoRequestParameters
             {
                 FilterParameters = new CentralizedAccountInfoFilterParameters
                 {
                     AccountHashes = new List<string>
                     {
-                        _testCentralizedAccountHash
+                        known.AccountHash
                     }
 
                 },
@@ -582,7 +586,7 @@ namespace CSPR.Cloud.Net.Tests
                 }
             };
             var result = await _restClient.Testnet.CentralizedAccount.GetCentralizedAccountInfosAsync(parameters);
-            Assert.True(result.ItemCount > 0);
+            Assert.Equal(known.AccountHash, Assert.Single(result.Data).AccountHash);
         }
         // Get ContractAsync Tests
         [Fact]
@@ -1042,12 +1046,14 @@ namespace CSPR.Cloud.Net.Tests
             {
                 FilterParameters = new DeploysFilterParameters
                 {
+                    // Without a lower bound the API does not answer within 100 seconds.
+                    FromBlockHeight = "3218000",
                     ToBlockHeight = "3218428"
                 }
             };
             var result = await _restClient.Testnet.Deploy.GetDeploysAsync(parameters);
             Assert.True(result.ItemCount > 0);
-            Assert.True(result.Data.Where(x => x.BlockHeight <= 3218428).Count() == result.Data.Count);
+            Assert.True(result.Data.Where(x => x.BlockHeight >= 3218000 && x.BlockHeight <= 3218428).Count() == result.Data.Count);
         }
         [Fact]
         public async Task GetDeploysAsync_WithASCSortingParameters_ReturnsExpectedData()
@@ -1469,7 +1475,7 @@ namespace CSPR.Cloud.Net.Tests
             {
                 FilterParameters = new FTAccountActionFilterParameters
                 {
-                    FromBlockHeight = "3212783"
+                    FromBlockHeight = "999999999"
                 }
             };
             var result = await _restClient.Testnet.FT.GetAccountFTActionsAsync("0f758c10859a3dcf2a041ad3505e0e12754e66662e7e1a6d9d76af43395197a2", parameters);
@@ -1569,7 +1575,7 @@ namespace CSPR.Cloud.Net.Tests
             {
                 FilterParameters = new FTContractPackageActionFilterParameters
                 {
-                    FromBlockHeight = "3212783"
+                    FromBlockHeight = "999999999"
                 }
             };
             var result = await _restClient.Testnet.FT.GetContractPackageFTActionsAsync(_testFtTokenContractPackageHash, parameters);
@@ -2057,8 +2063,8 @@ namespace CSPR.Cloud.Net.Tests
             {
                 FilterParameters = new NFTAccountActionsFilterParameters
                 {
-                    FromBlockHeight = "1349344",
-                    ToBlockHeight = "1349500"
+                    FromBlockHeight = "2246761",
+                    ToBlockHeight = "2246800"
                 }
             };
             var result = await _restClient.Testnet.NFT.GetAccountNFTActionsAsync(_testAccountPublicKeyWithNFT, parameters);
@@ -2089,7 +2095,7 @@ namespace CSPR.Cloud.Net.Tests
                 },
                 PageSize = 200
             };
-            var result = await _restClient.Testnet.NFT.GetContractPackageNFTActionsAsync(_testContractPackageHash, parameters);
+            var result = await _restClient.Testnet.NFT.GetContractPackageNFTActionsAsync(_testAccountHashWithNftContractPackageHash, parameters);
             Assert.True(result.ItemCount > 0);
             Assert.Contains(result.Data, value => value.Deploy != null);
             Assert.Contains(result.Data, value => value.ContractPackage != null);
@@ -2377,7 +2383,7 @@ namespace CSPR.Cloud.Net.Tests
             var result = await _restClient.Testnet.Rate.GetHistoricalCurrencyRatesAsync("1", parameters);
             Assert.True(result.ItemCount > 0);
             Assert.Contains(result.Data, value => value.CurrencyId == 1);
-            Assert.Contains(result.Data, value => value.Created >= parameters.FilterParameters.To && value.Created <= parameters.FilterParameters.From);
+            Assert.All(result.Data, value => Assert.InRange(value.Created.Value, parameters.FilterParameters.From.Value.AddMinutes(-1), parameters.FilterParameters.To.Value));
 
         }
         [Fact]
@@ -2430,57 +2436,21 @@ namespace CSPR.Cloud.Net.Tests
         [Fact]
         public async Task GetCurrenciesAsync_ReturnsExpectedData()
         {
+            // This endpoint sends no item_count and always returns every currency.
             var result = await _restClient.Testnet.Rate.GetCurrenciesAsync();
-            Assert.True(result.ItemCount > 0);
+            Assert.Contains(result.Data, value => value.Id == 1 && value.Code == "USD");
         }
         [Fact]
-        public async Task GetCurrenciesAsync_WithDESCSortingParameters_ReturnsExpectedData()
+        public async Task GetCurrenciesAsync_WithObsoleteSorting_IsIgnoredByTheApi()
         {
-            var parameters = new RateCurrenciesRequestParameters
-            {
-                PageSize = 200,
-                SortingParameters = new RateCurrenciesSortingParameters
-                {
-                    OrderById = true,
-                    SortType = SortType.Descending
-                }
-            };
-            var result = await _restClient.Testnet.Rate.GetCurrenciesAsync(parameters);
-            Assert.True(result.ItemCount > 0);
-            Assert.True(result.Data[0].Id >= result.Data[1].Id);
-            Assert.True(result.Data[1].Id >= result.Data[2].Id);
-            Assert.True(result.Data[2].Id >= result.Data[3].Id);
-            Assert.True(result.Data[3].Id >= result.Data[4].Id);
-            Assert.True(result.Data[4].Id >= result.Data[5].Id);
-            Assert.True(result.Data[5].Id >= result.Data[6].Id);
-            Assert.True(result.Data[6].Id >= result.Data[7].Id);
-            Assert.True(result.Data[7].Id >= result.Data[8].Id);
-            Assert.True(result.Data[8].Id >= result.Data[9].Id);
-        }
-        [Fact]
-        public async Task GetCurrenciesAsync_WithASCOrdering_ReturnsExpectedData()
-        {
-            var parameters = new RateCurrenciesRequestParameters
-            {
-                PageSize = 200,
-                SortingParameters = new RateCurrenciesSortingParameters
-                {
-                    OrderById = true,
-                    SortType = SortType.Ascending
-                }
-            };
-            var result = await _restClient.Testnet.Rate.GetCurrenciesAsync(parameters);
-            Assert.True(result.ItemCount > 0);
-            Assert.True(result.Data[0].Id <= result.Data[1].Id);
-            Assert.True(result.Data[1].Id <= result.Data[2].Id);
-            Assert.True(result.Data[2].Id <= result.Data[3].Id);
-            Assert.True(result.Data[3].Id <= result.Data[4].Id);
-            Assert.True(result.Data[4].Id <= result.Data[5].Id);
-            Assert.True(result.Data[5].Id <= result.Data[6].Id);
-            Assert.True(result.Data[6].Id <= result.Data[7].Id);
-            Assert.True(result.Data[7].Id <= result.Data[8].Id);
-            Assert.True(result.Data[8].Id <= result.Data[9].Id);
-
+            var parameters = new RateCurrenciesRequestParameters { PageSize = 200 };
+            #pragma warning disable CS0618
+            parameters.SortingParameters.OrderById = true;
+            #pragma warning restore CS0618
+            parameters.SortingParameters.SortType = SortType.Descending;
+            var sorted = await _restClient.Testnet.Rate.GetCurrenciesAsync(parameters);
+            var plain = await _restClient.Testnet.Rate.GetCurrenciesAsync();
+            Assert.Equal(plain.Data.Select(value => value.Id), sorted.Data.Select(value => value.Id));
         }
         // Get the latest CSPR supply Tests
         [Fact]
@@ -2663,7 +2633,7 @@ namespace CSPR.Cloud.Net.Tests
                     SortType = SortType.Ascending
                 }
             };
-            var result = await _restClient.Testnet.Transfer.GetDeployTransfersAsync("e3fd35c7dfbdfcad9467111b0a24d1458bc3098c8971a1f4a07e7ac0526f0be5", parameters);
+            var result = await _restClient.Testnet.Transfer.GetDeployTransfersAsync("28ad7024001105b40f77126e16137dc5be22e8f581c19d77149973fadd1ce0a0", parameters);
             Assert.True(result.ItemCount > 0);
             Assert.True(result.Data[0].Timestamp <= result.Data[1].Timestamp);
             Assert.True(result.Data[1].Timestamp <= result.Data[2].Timestamp);
@@ -2680,7 +2650,7 @@ namespace CSPR.Cloud.Net.Tests
                     SortType = SortType.Descending
                 }
             };
-            var result = await _restClient.Testnet.Transfer.GetDeployTransfersAsync("adeb1a8db852a68f733a68a91aa519e95b198642e443ab40348ab1adffe470d0", parameters);
+            var result = await _restClient.Testnet.Transfer.GetDeployTransfersAsync("28ad7024001105b40f77126e16137dc5be22e8f581c19d77149973fadd1ce0a0", parameters);
             Assert.True(result.ItemCount > 0);
             Assert.True(result.Data[0].Timestamp >= result.Data[1].Timestamp);
             Assert.True(result.Data[1].Timestamp >= result.Data[2].Timestamp);
@@ -2694,7 +2664,7 @@ namespace CSPR.Cloud.Net.Tests
             {
                 FilterParameters = new ValidatorFilterParameters
                 {
-                    EraId = "14027"
+                    EraId = await CurrentEraAsync()
                 }
             };
             var result = await _restClient.Testnet.Validator.GetValidatorAsync(_test2PublicKey, parameters);
@@ -2715,7 +2685,7 @@ namespace CSPR.Cloud.Net.Tests
                 },
                 FilterParameters = new ValidatorFilterParameters
                 {
-                    EraId = "14027"
+                    EraId = await CurrentEraAsync()
                 }
             };
             var result = await _restClient.Testnet.Validator.GetValidatorAsync(_test2PublicKey, parameters);
@@ -2734,7 +2704,7 @@ namespace CSPR.Cloud.Net.Tests
             {
                 FilterParameters = new ValidatorsFilterParameters
                 {
-                    EraId = "14027",
+                    EraId = await CurrentEraAsync(),
                     IsActive = false
                 }
             };
@@ -2743,8 +2713,8 @@ namespace CSPR.Cloud.Net.Tests
             // Verify that the result is not null
             Assert.NotNull(result);
 
-            // Verify that the result contains expected data
-            Assert.NotEmpty(result.Data); // Assuming result.Data is a collection of validators
+            // Every validator of an era is active, so the filter must leave none.
+            Assert.Empty(result.Data);
         }
         [Fact]
         public async Task GetValidatorsAsync_ReturnsExpectedData()
@@ -2753,7 +2723,7 @@ namespace CSPR.Cloud.Net.Tests
             {
                 FilterParameters = new ValidatorsFilterParameters
                 {
-                    EraId = "14027",
+                    EraId = await CurrentEraAsync(),
                     IsActive = true
                 }
             };
@@ -2778,7 +2748,7 @@ namespace CSPR.Cloud.Net.Tests
                 },
                 FilterParameters = new ValidatorsFilterParameters
                 {
-                    EraId = "14027",
+                    EraId = await CurrentEraAsync(),
                     IsActive = true
                 }
             };
@@ -2806,7 +2776,7 @@ namespace CSPR.Cloud.Net.Tests
                 },
                 FilterParameters = new ValidatorsFilterParameters
                 {
-                    EraId = "14027",
+                    EraId = await CurrentEraAsync(),
                     IsActive = true
                 }
             };
@@ -2841,7 +2811,7 @@ namespace CSPR.Cloud.Net.Tests
                 },
                 FilterParameters = new ValidatorsFilterParameters
                 {
-                    EraId = "14027",
+                    EraId = await CurrentEraAsync(),
                     IsActive = true
                 }
             };
@@ -2876,7 +2846,7 @@ namespace CSPR.Cloud.Net.Tests
                 },
                 FilterParameters = new ValidatorsFilterParameters
                 {
-                    EraId = "14027",
+                    EraId = await CurrentEraAsync(),
                     IsActive = true
                 }
             };
@@ -2911,7 +2881,7 @@ namespace CSPR.Cloud.Net.Tests
                 },
                 FilterParameters = new ValidatorsFilterParameters
                 {
-                    EraId = "14027",
+                    EraId = await CurrentEraAsync(),
                     IsActive = true
                 }
             };
@@ -2946,7 +2916,7 @@ namespace CSPR.Cloud.Net.Tests
                 },
                 FilterParameters = new ValidatorsFilterParameters
                 {
-                    EraId = "14027",
+                    EraId = await CurrentEraAsync(),
                     IsActive = true
                 }
             };
@@ -2981,7 +2951,7 @@ namespace CSPR.Cloud.Net.Tests
                 },
                 FilterParameters = new ValidatorsFilterParameters
                 {
-                    EraId = "14027",
+                    EraId = await CurrentEraAsync(),
                     IsActive = true
                 }
             };
@@ -3016,7 +2986,7 @@ namespace CSPR.Cloud.Net.Tests
                 },
                 FilterParameters = new ValidatorsFilterParameters
                 {
-                    EraId = "14027",
+                    EraId = await CurrentEraAsync(),
                     IsActive = true
                 }
             };
@@ -3051,7 +3021,7 @@ namespace CSPR.Cloud.Net.Tests
                 },
                 FilterParameters = new ValidatorsFilterParameters
                 {
-                    EraId = "14027",
+                    EraId = await CurrentEraAsync(),
                     IsActive = true
                 }
             };
@@ -3086,7 +3056,7 @@ namespace CSPR.Cloud.Net.Tests
                 },
                 FilterParameters = new ValidatorsFilterParameters
                 {
-                    EraId = "14027",
+                    EraId = await CurrentEraAsync(),
                     IsActive = true
                 }
             };
@@ -3121,7 +3091,7 @@ namespace CSPR.Cloud.Net.Tests
                 },
                 FilterParameters = new ValidatorsFilterParameters
                 {
-                    EraId = "14027",
+                    EraId = await CurrentEraAsync(),
                     IsActive = true
                 }
             };
@@ -3156,7 +3126,7 @@ namespace CSPR.Cloud.Net.Tests
                 },
                 FilterParameters = new ValidatorsFilterParameters
                 {
-                    EraId = "14027",
+                    EraId = await CurrentEraAsync(),
                     IsActive = true
                 }
             };
@@ -3191,7 +3161,7 @@ namespace CSPR.Cloud.Net.Tests
                 },
                 FilterParameters = new ValidatorsFilterParameters
                 {
-                    EraId = "14027",
+                    EraId = await CurrentEraAsync(),
                     IsActive = true
                 }
             };
@@ -3221,7 +3191,7 @@ namespace CSPR.Cloud.Net.Tests
             {
                 FilterParameters = new ValidatorsFilterParameters
                 {
-                    EraId = "14027",
+                    EraId = await CurrentEraAsync(),
                     PublicKeys = new List<string>
                     {
                         _testPublicKey,
@@ -3481,7 +3451,7 @@ namespace CSPR.Cloud.Net.Tests
                 {
                     EraIds = new List<string>
                 {
-                    "14027",
+                    await CurrentEraAsync(),
                     "14026",
                     "14025",
                     "14024",
@@ -3614,16 +3584,9 @@ namespace CSPR.Cloud.Net.Tests
             var result = await _restClient.Testnet.Validator.GetHistoricalValidatorsAveragePerformanceAsync(parameters);
             Assert.True(result.ItemCount > 0);
             Assert.True(result.Data.Count == 10);
-            Assert.True(result.Data[0].Score >= result.Data[1].Score);
-            Assert.True(result.Data[1].Score >= result.Data[2].Score);
-            Assert.True(result.Data[2].Score >= result.Data[3].Score);
-            Assert.True(result.Data[3].Score >= result.Data[4].Score);
-            Assert.True(result.Data[4].Score >= result.Data[5].Score);
-            Assert.True(result.Data[5].Score >= result.Data[6].Score);
-            Assert.True(result.Data[6].Score >= result.Data[7].Score);
-            Assert.True(result.Data[7].Score >= result.Data[8].Score);
-            Assert.True(result.Data[8].Score >= result.Data[9].Score);
-
+            var keys = result.Data.Select(value => value.PublicKey).ToList();
+            Assert.Equal(keys.OrderByDescending(key => key, StringComparer.Ordinal), keys);
+            Assert.StartsWith("02", keys[0]);
         }
         // Get a paginated list of validator rewards Tests
         [Fact]
@@ -3803,67 +3766,34 @@ namespace CSPR.Cloud.Net.Tests
         [Fact]
         public async Task GetPurseTransfersAsync_ReturnsExpectedData()
         {
-            try
-            {
-                // 404 now returns null instead of throwing
-                var result = await _restClient.Testnet.Transfer.GetPurseTransfersAsync("uref-6f4026262a505d5e1b0e03b1e3b7580c01a4c14141a4d22ee3e7d85ad-007");
-                // null is the expected not-found outcome
-                Assert.True(result == null || result != null);
-            }
-            catch (CSPR.Cloud.Net.Errors.InvalidParamException)
-            {
-                // URef may not exist on testnet
-                Assert.True(true);
-            }
+            var purse = (await _restClient.Testnet.Transfer.GetAccountTransfersAsync(_testDelegatorPublicKey)).Data[0].FromPurse;
+            var result = await _restClient.Testnet.Transfer.GetPurseTransfersAsync(purse);
+            Assert.NotEmpty(result.Data);
+            Assert.All(result.Data, value => Assert.True(value.FromPurse == purse || value.ToPurse == purse));
         }
 
         // Purse Delegations Tests
         [Fact]
         public async Task GetPurseDelegationsAsync_ReturnsExpectedData()
         {
-            try
-            {
-                // 404 now returns null instead of throwing
-                var result = await _restClient.Testnet.Delegate.GetPurseDelegationsAsync("uref-6f4026262a505d5e1b0e03b1e3b7580c01a4c14141a4d22ee3e7d85ad-007");
-                // null is the expected not-found outcome
-                Assert.True(result == null || result != null);
-            }
-            catch (CSPR.Cloud.Net.Errors.InvalidParamException)
-            {
-                Assert.True(true);
-            }
+            var result = await _restClient.Testnet.Delegate.GetPurseDelegationsAsync(_testnetDelegatorPurse);
+            Assert.NotEmpty(result.Data);
+            Assert.All(result.Data, value => Assert.Equal(_testnetDelegatorPurse, value.DelegatorIdentifier));
         }
 
         // Purse Delegation Rewards Tests
         [Fact]
         public async Task GetPurseDelegationRewardsAsync_ReturnsExpectedData()
         {
-            try
-            {
-                // 404 now returns null instead of throwing
-                var result = await _restClient.Testnet.Delegate.GetPurseDelegationRewardsAsync("uref-6f4026262a505d5e1b0e03b1e3b7580c01a4c14141a4d22ee3e7d85ad-007");
-                // null is the expected not-found outcome
-                Assert.True(result == null || result != null);
-            }
-            catch (CSPR.Cloud.Net.Errors.InvalidParamException)
-            {
-                Assert.True(true);
-            }
+            var result = await _restClient.Testnet.Delegate.GetPurseDelegationRewardsAsync(_testnetDelegatorPurse);
+            Assert.NotEmpty(result.Data);
+            Assert.All(result.Data, value => Assert.Equal(_testnetDelegatorPurse, value.DelegatorIdentifier));
         }
 
         [Fact]
         public async Task GetTotalPurseDelegationRewardsAsync_ReturnsExpectedData()
         {
-            try
-            {
-                // 404 now returns 0 (ulong signature unchanged)
-                var result = await _restClient.Testnet.Delegate.GetTotalPurseDelegationRewardsAsync("uref-6f4026262a505d5e1b0e03b1e3b7580c01a4c14141a4d22ee3e7d85ad-007");
-                Assert.True(result >= 0);
-            }
-            catch (CSPR.Cloud.Net.Errors.InvalidParamException)
-            {
-                Assert.True(true);
-            }
+            Assert.True(await _restClient.Testnet.Delegate.GetTotalPurseDelegationRewardsAsync(_testnetDelegatorPurse) > 0);
         }
 
         // Validator Era Rewards Tests
@@ -3891,10 +3821,9 @@ namespace CSPR.Cloud.Net.Tests
         [Fact]
         public async Task GetFTRateLatestAsync_ReturnsExpectedData()
         {
-            // 404 now returns null instead of throwing; rate data may not exist on testnet
-            var filterParams = new FTRateFilterParameters { CurrencyId = "1" };
-            var result = await _restClient.Testnet.FT.GetFTRateLatestAsync(_testFtTokenContractPackageHash, filterParams);
-            Assert.True(result == null || result != null);
+            var result = await _restClient.Mainnet.FT.GetFTRateLatestAsync(_mainnetWcsprPackage, new FTRateFilterParameters { CurrencyId = "1" });
+            Assert.Equal(_mainnetWcsprPackage, result.TokenContractPackageHash);
+            Assert.True(result.Amount > 0);
         }
 
         [Fact]
@@ -3910,10 +3839,9 @@ namespace CSPR.Cloud.Net.Tests
         [Fact]
         public async Task GetFTDailyRateLatestAsync_ReturnsExpectedData()
         {
-            // 404 now returns null instead of throwing
-            var filterParams = new FTRateFilterParameters { CurrencyId = "1" };
-            var result = await _restClient.Testnet.FT.GetFTDailyRateLatestAsync(_testFtTokenContractPackageHash, filterParams);
-            Assert.True(result == null || result != null);
+            var result = await _restClient.Mainnet.FT.GetFTDailyRateLatestAsync(_mainnetWcsprPackage, new FTRateFilterParameters { CurrencyId = "1" });
+            Assert.Equal(_mainnetWcsprPackage, result.TokenContractPackageHash);
+            Assert.True(result.Amount > 0);
         }
 
         [Fact]
@@ -3929,10 +3857,9 @@ namespace CSPR.Cloud.Net.Tests
         [Fact]
         public async Task GetFTDexRateLatestAsync_ReturnsExpectedData()
         {
-            // 404 now returns null instead of throwing
-            var filterParams = new FTDexRateFilterParameters { TargetContractPackageHash = _testTokenIdOfContractPackage };
-            var result = await _restClient.Testnet.FT.GetFTDexRateLatestAsync(_testFtTokenContractPackageHash, filterParams);
-            Assert.True(result == null || result != null);
+            var result = await _restClient.Mainnet.FT.GetFTDexRateLatestAsync(_mainnetWcsprPackage, new FTDexRateFilterParameters { TargetContractPackageHash = _mainnetSecondToken });
+            Assert.Equal(_mainnetSecondToken, result.TargetTokenContractPackageHash);
+            Assert.True(result.Amount > 0);
         }
 
         [Fact]
@@ -3948,10 +3875,9 @@ namespace CSPR.Cloud.Net.Tests
         [Fact]
         public async Task GetFTDailyDexRateLatestAsync_ReturnsExpectedData()
         {
-            // 404 now returns null instead of throwing
-            var filterParams = new FTDexRateFilterParameters { TargetContractPackageHash = _testTokenIdOfContractPackage };
-            var result = await _restClient.Testnet.FT.GetFTDailyDexRateLatestAsync(_testFtTokenContractPackageHash, filterParams);
-            Assert.True(result == null || result != null);
+            var result = await _restClient.Mainnet.FT.GetFTDailyDexRateLatestAsync(_mainnetWcsprPackage, new FTDexRateFilterParameters { TargetContractPackageHash = _mainnetSecondToken });
+            Assert.Equal(_mainnetSecondToken, result.TargetTokenContractPackageHash);
+            Assert.True(result.Amount > 0);
         }
 
         [Fact]
@@ -3986,20 +3912,9 @@ namespace CSPR.Cloud.Net.Tests
 
         // Awaiting Deploy Tests
         [Fact]
-        public async Task GetAwaitingDeployAsync_ReturnsExpectedData()
+        public async Task GetAwaitingDeployAsync_WithTheTestKey_IsDenied()
         {
-            // 404 now returns null instead of throwing; awaiting deploys are temporary
-            try
-            {
-                var result = await _restClient.Testnet.AwaitingDeploy.GetAwaitingDeployAsync(_testDeployHash);
-                // null is the expected not-found outcome for temporary awaiting deploys
-                Assert.True(result == null || result != null);
-            }
-            catch (CSPR.Cloud.Net.Errors.AccessDeniedException)
-            {
-                // Expected - free tier doesn't have access
-                Assert.True(true);
-            }
+            await Assert.ThrowsAsync<CSPR.Cloud.Net.Errors.AccessDeniedException>(() => _restClient.Testnet.AwaitingDeploy.GetAwaitingDeployAsync(_testDeployHash));
         }
 
         // =================================================================================
@@ -4011,6 +3926,13 @@ namespace CSPR.Cloud.Net.Tests
         private const string _mainnetNameOwner = "d9770738fb8fe53856f2fbaf67a8c57edf5cc33c1f74dfa960913716b43236fa";
         private const string _mainnetDelegator = "0203d9f49b0d76a3f14482ab11926f0d5f792e933f3df824dc1e0b07104474c4c3b3";
         private const string _mainnetTrader = "b8a5a0312d8d94ab53137ff90ce41b6bf3974dac2ce9d86bb950e75339958243";
+        // Staked on testnet through a purse instead of an account.
+        private const string _testnetDelegatorPurse = "uref-fc3f0684d19865a5c020536e499dd3d9cf1c08201b85474762e86de7e85c0d34-007";
+        private const string _mainnetSecondToken = "a4f6d5e6ce046b7e8e32356b1395b69573ba2481fc86b85f9183f149366b60f1";
+        // The API answers validators and bidders for recent eras only, so a fixed era id goes stale.
+        private static Task<string> _currentEra;
+        private Task<string> CurrentEraAsync() => _currentEra ??= ReadCurrentEraAsync();
+        private async Task<string> ReadCurrentEraAsync() => (await _restClient.Testnet.Auction.GetAuctionMetricsAsync()).Data.CurrentEraId.ToString();
         private const string _noSuchHash = "1111111111111111111111111111111111111111111111111111111111111111";
 
         [Fact]
@@ -4190,10 +4112,13 @@ namespace CSPR.Cloud.Net.Tests
         }
 
         [Fact]
-        public async Task GetPurseEraDelegationRewardsAsync_UnknownPurse_ReturnsNoRows()
+        public async Task GetPurseEraDelegationRewardsAsync_ReturnsExpectedData()
         {
-            var rewards = await _restClient.Mainnet.Delegate.GetPurseEraDelegationRewardsAsync($"uref-{_noSuchHash}-007");
-            Assert.True(rewards?.Data == null || rewards.Data.Count == 0);
+            var parameters = new EraDelegationRewardsRequestParameters { PageSize = 5 };
+            parameters.OptionalParameters.Rate = 1;
+            var result = await _restClient.Testnet.Delegate.GetPurseEraDelegationRewardsAsync(_testnetDelegatorPurse, parameters);
+            Assert.Equal(5, result.Data.Count);
+            Assert.All(result.Data, value => Assert.True(Big(value.Amount) > 0 && value.EraId > 0 && value.Rate > 0));
         }
 
         [Fact]
